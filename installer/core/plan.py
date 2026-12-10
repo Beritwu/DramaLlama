@@ -14,7 +14,8 @@ BREEZE_EN = "breeze-en"
 BREEZE_DE = "breeze-de"
 CHATTERBOX = "chatterbox"
 COSYVOICE = "cosyvoice"
-ALL_COMPONENTS = (CORE, BREEZE_EN, BREEZE_DE, CHATTERBOX, COSYVOICE)
+FISH = "fish-audio"
+ALL_COMPONENTS = (CORE, BREEZE_EN, BREEZE_DE, CHATTERBOX, COSYVOICE, FISH)
 
 
 @dataclass(frozen=True)
@@ -89,6 +90,16 @@ COMPONENTS: dict[str, ComponentSpec] = {
         licence=(
             "cosyvoice.cpp and the GGML libraries are MIT, the CosyVoice 3 "
             "weights Apache-2.0, ONNX Runtime MIT."
+        ),
+    ),
+    FISH: ComponentSpec(
+        id=FISH,
+        title="Fish Audio Drama 3 (cloud)",
+        description=(
+            "Remote multilingual TTS, Chinese included, through an "
+            "OpenAI-compatible speech endpoint. Downloads nothing: point the "
+            "engine at your Fish Audio / Drama 3 server in Settings after "
+            "installing."
         ),
     ),
 }

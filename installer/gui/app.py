@@ -44,6 +44,7 @@ from ..core.plan import (
     CHATTERBOX,
     CORE,
     COSYVOICE,
+    FISH,
     Selection,
     build_steps,
     download_estimate,
@@ -406,6 +407,15 @@ class ComponentsPage(QWizardPage):
             "Runs on Vulkan or CPU.",
         )
 
+        self.fish = self._option(
+            layout,
+            "Fish Audio Drama 3 (cloud)",
+            "Remote multilingual TTS, Chinese included, through an "
+            "OpenAI-compatible speech endpoint. Downloads nothing; point the "
+            "engine at your Fish Audio / Drama 3 server in Settings after "
+            "installing.",
+        )
+
         self.allow_docker = QCheckBox(
             "Allow the wizard to request administrator permission to install Docker"
         )
@@ -417,7 +427,7 @@ class ComponentsPage(QWizardPage):
         layout.addWidget(self.estimate)
         layout.addStretch(1)
 
-        for box in (self.breeze_en, self.breeze_de, self.chatterbox, self.cosyvoice):
+        for box in (self.breeze_en, self.breeze_de, self.chatterbox, self.cosyvoice, self.fish):
             box.toggled.connect(self.update_estimate)
         self.allow_docker.toggled.connect(self.update_estimate)
 
@@ -444,6 +454,7 @@ class ComponentsPage(QWizardPage):
         self.breeze_de.setChecked(BREEZE_DE in (requested or installed))
         self.chatterbox.setChecked(CHATTERBOX in (requested or installed))
         self.cosyvoice.setChecked(COSYVOICE in (requested or installed))
+        self.fish.setChecked(FISH in (requested or installed))
         self.allow_docker.setChecked(bool(self.wizard_ref.args.allow_docker_install))
         self.update_estimate()
 
@@ -454,6 +465,7 @@ class ComponentsPage(QWizardPage):
             (BREEZE_DE, self.breeze_de),
             (CHATTERBOX, self.chatterbox),
             (COSYVOICE, self.cosyvoice),
+            (FISH, self.fish),
         ):
             if box.isChecked():
                 components.append(name)
