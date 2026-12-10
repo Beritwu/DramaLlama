@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -23,11 +24,14 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
         <div>
           <h3>{project.title}</h3>
           <div className="project-card-sub">
-            {project.scenes} scenes · {project.lines} lines
+            {t("{scenes} scenes · {lines} lines", {
+              scenes: project.scenes,
+              lines: project.lines,
+            })}
           </div>
         </div>
         <span className={`badge ${project.language === "de" ? "badge-violet" : "badge-accent"}`}>
-          {project.language === "de" ? "Deutsch" : "English"}
+          {project.language === "de" ? t("Deutsch") : t("English")}
         </span>
       </div>
 
@@ -49,7 +53,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
           {formatDuration(project.runtime_estimate_s)}
         </span>
         <span>
-          coverage <strong>{Math.round(project.coverage * 100)}%</strong>
+          {t("coverage")} <strong>{Math.round(project.coverage * 100)}%</strong>
         </span>
         <span>{formatDate(project.updated_at)}</span>
       </div>
@@ -123,37 +127,36 @@ export function ProjectsPage() {
     <div className="page">
       <section className="hero">
         <div style={{ width: 200, textAlign: "center" }}>
-          <img src="/llogo.png" alt="Drama Llama mascot" width={200} height={200} />
+          <img src="/llogo.png" alt={t("Drama Llama mascot")} width={200} height={200} />
           <span className="brand-text">
             <strong>Drama Llama</strong>
-            <span>the audio drama lab</span>
+            <span>{t("the audio drama lab")}</span>
           </span>
         </div>
         <div className="hero-copy">
           <h1>
-            Scripts in.
+            {t("Scripts in.")}
             <br />
-            <em>Drama out.</em>
+            <em>{t("Drama out.")}</em>
           </h1>
           <p>
-            Paste a script. The LLM splits it into a scene stem and
-            local TTS engines or Suno render the lines. 
-            Whisper aligns the stems to the script.
-            Then you can add SFX and mix the master.
+            {t(
+              "Paste a script. The LLM splits it into a scene stem and local TTS engines or Suno render the lines. Whisper aligns the stems to the script. Then you can add SFX and mix the master.",
+            )}
           </p>
           <div className="hero-actions">
             <Link to="/new" className="button button-primary">
               <Plus size={16} weight="bold" />
-              New drama
+              {t("New drama")}
             </Link>
             <a href="#projects" className="button button-secondary">
-              Open a project
+              {t("Open a project")}
               <ArrowRight size={15} />
             </a>
           </div>
         </div>
 
-        <aside className="hero-aside" aria-label="Engines">
+        <aside className="hero-aside" aria-label={t("Engines")}>
           <div className="studio-panel">
             <div className="studio-engines">
               <EngineCard
@@ -161,41 +164,41 @@ export function ProjectsPage() {
                 name="LLM"
                 detail={
                   llm
-                    ? `${llm.model} · script parsing & casting`
-                    : "Script parsing & casting"
+                    ? t("{model} · script parsing & casting", { model: llm.model })
+                    : t("Script parsing & casting")
                 }
                 badge={llm && llm.provider === "cloud" ? "WEB" : "GPU"}
               />
               <EngineCard
                 icon={<Waveform size={19} weight="bold" />}
                 name="Breeze TTS 2"
-                detail="English · reference design → clone"
+                detail={t("English · reference design → clone")}
                 badge="GPU"
               />
               <EngineCard
                 icon={<MicrophoneStage size={19} weight="bold" />}
                 name="Chatterbox 0.5B"
-                detail="German · voice-sample cloning"
+                detail={t("German · voice-sample cloning")}
                 badge="GPU"
                 tone="violet"
               />
               <EngineCard
                 icon={<MicrophoneStage size={19} weight="bold" />}
                 name="CosyVoice 3"
-                detail="German + English · cloning with directions"
+                detail={t("German + English · cloning with directions")}
                 badge="GPU"
                 tone="violet"
               />
               <EngineCard
                 icon={<GlobeHemisphereWest size={19} weight="bold" />}
                 name="Whisper large-v3"
-                detail="CPU int8 · word-level stem alignment"
+                detail={t("CPU int8 · word-level stem alignment")}
                 badge="CPU"
               />
               <EngineCard
                 icon={<MusicNotes size={19} weight="bold" />}
                 name="Suno"
-                detail="Music · prompt → score via bridge"
+                detail={t("Music · prompt → score via bridge")}
                 badge="WEB"
                 tone="teal"
               />
@@ -214,11 +217,11 @@ export function ProjectsPage() {
       <section id="projects">
         <div className="section-head">
           <div>
-            <h2>Your dramas</h2>
+            <h2>{t("Your dramas")}</h2>
             <p>
               {loading
-                ? "Reading the project shelf…"
-                : `${projects.length} project${projects.length === 1 ? "" : "s"} on this machine`}
+                ? t("Reading the project shelf…")
+                : t("{n} projects on this machine", { n: projects.length })}
             </p>
           </div>
         </div>
@@ -238,25 +241,25 @@ export function ProjectsPage() {
         ) : (
           <div className="empty-panel">
             <div>
-              <h3>The shelf is empty.</h3>
+              <h3>{t("The shelf is empty.")}</h3>
               <p>
-                Start with a script you already have — a screenplay, a Markdown
-                drama, or a plain text scene. The deterministic parser keeps
-                every line; the LLM can handle the messy attribution later.
+                {t(
+                  "Start with a script you already have — a screenplay, a Markdown drama, or a plain text scene. The deterministic parser keeps every line; the LLM can handle the messy attribution later.",
+                )}
               </p>
             </div>
             <div className="empty-steps">
               <div className="empty-step">
-                <span>01</span> Paste the script
+                <span>01</span> {t("Paste the script")}
               </div>
               <div className="empty-step">
-                <span>02</span> Review scenes and speakers
+                <span>02</span> {t("Review scenes and speakers")}
               </div>
               <div className="empty-step">
-                <span>03</span> Design the cast and render stems
+                <span>03</span> {t("Design the cast and render stems")}
               </div>
               <div className="empty-step">
-                <span>04</span> Add SFX and mix the master
+                <span>04</span> {t("Add SFX and mix the master")}
               </div>
             </div>
           </div>

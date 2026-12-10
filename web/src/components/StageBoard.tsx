@@ -19,6 +19,7 @@ import type {
   StageProject,
 } from "../types";
 import { speakerColor } from "../utils";
+import { t } from "../i18n";
 
 interface Props {
   project: Project;
@@ -133,7 +134,7 @@ export function StageBoard({ project, onRefresh }: Props) {
         setActiveScene(first ?? String(scenes[0]?.id ?? "") ?? null);
         setDirty(false);
       })
-      .catch((exc: unknown) => setError(exc instanceof ApiError ? exc.message : "could not load the stage"));
+      .catch((exc: unknown) => setError(exc instanceof ApiError ? exc.message : t("could not load the stage")));
     return () => {
       cancelled = true;
     };
@@ -151,10 +152,10 @@ export function StageBoard({ project, onRefresh }: Props) {
             const file = String((job.result as Record<string, unknown>).file ?? "");
             if (file) setPreviewUrl(api.fileUrl(project.id, file));
           } else if (job.status === "failed") {
-            setError(job.error ?? "preview failed");
+            setError(job.error ?? t("preview failed"));
           }
         })
-        .catch(() => setError("preview status unavailable"));
+        .catch(() => setError(t("preview status unavailable")));
     }, 700);
     return () => {
       if (pollRef.current !== null) window.clearTimeout(pollRef.current);
@@ -209,7 +210,7 @@ export function StageBoard({ project, onRefresh }: Props) {
     (key: string, updater: (current: SceneStage) => SceneStage) => {
       setStage((current) => {
         // An unstaged scene starts from a blank one rather than being skipped:
-        // "Spread the cast" has to be able to *stage* a scene, not only edit
+        // t("Spread the cast") has to be able to *stage* a scene, not only edit
         // one that is already staged. Reading `current` here (not the closure's
         // `stage`) keeps concurrent patches from clobbering each other.
         const existing = current.scenes[key] ?? emptyScene(current);
@@ -262,10 +263,10 @@ export function StageBoard({ project, onRefresh }: Props) {
       const saved = await api.saveStage(project.id, stage);
       setStage(saved);
       setDirty(false);
-      setNotice("stage saved — the next mix will be spatial");
+      setNotice(t("stage saved — the next mix will be spatial"));
       onRefresh();
     } catch (exc) {
-      setError(exc instanceof ApiError ? exc.message : "could not save the stage");
+      setError(exc instanceof ApiError ? exc.message : t("could not save the stage"));
     } finally {
       setSaving(false);
     }
@@ -274,7 +275,7 @@ export function StageBoard({ project, onRefresh }: Props) {
   async function stageSceneFromCast() {
     const speakers = sceneSpeakers[sceneKey] ?? [];
     if (!speakers.length) {
-      setError("this scene has no dialogue to stage");
+      setError(t("this scene has no dialogue to stage"));
       return;
     }
     try {
@@ -287,7 +288,7 @@ export function StageBoard({ project, onRefresh }: Props) {
       patchScene(sceneKey, () => ({ ...layout, room: room ?? layout.room }));
       setSelected(speakers[0]);
     } catch {
-      setError("could not lay out this scene");
+      setError(t("could not lay out this scene"));
     }
   }
 
@@ -332,7 +333,7 @@ export function StageBoard({ project, onRefresh }: Props) {
     try {
       await audio.play();
     } catch {
-      setError("the browser blocked playback — press play again");
+      setError(t("the browser blocked playback — press play again"));
     }
   }
 
@@ -431,8 +432,8 @@ export function StageBoard({ project, onRefresh }: Props) {
         <div className="stage-warn" role="status">
           <WarningCircle size={16} weight="fill" />
           <div>
-            <strong>Spatial renderer not installed.</strong> Build it with{" "}
-            <code>python scripts/build_spatial.py</code>; until then the mix stays dry.
+            <strong>{t("Spatial renderer not installed.")}</strong> {t("Build it with")}{" "}
+            <code>python scripts/build_spatial.py</code>{t("; until then the mix stays dry.")}
           </div>
         </div>
       ) : null}
@@ -456,23 +457,23 @@ export function StageBoard({ project, onRefresh }: Props) {
             checked={stage.enabled}
             onChange={(event) => patch({ ...stage, enabled: event.target.checked })}
           />
-          <span>Stage this project</span>
+          <span>{t("Stage this project")}</span>
         </label>
-        <div className="stage-order" role="group" aria-label="Ambisonic order">
+        <div className="stage-order" role="group" aria-label={t("Ambisonic order")}>
           {(capabilities?.orders ?? [1, 3]).map((order) => (
             <button
               key={order}
               type="button"
               className={stage.order === order ? "chip chip--on" : "chip"}
               onClick={() => patch({ ...stage, order: order as 1 | 3 })}
-              title={`${(order + 1) * (order + 1)} Ambisonic channels`}
+              title={t("{n} Ambisonic channels", { n: (order + 1) * (order + 1) })}
             >
-              order {order}
+              {t("order")} {order}
             </button>
           ))}
         </div>
         <label className="stage-field">
-          <span>Ambisonic master</span>
+          <span>{t("Ambisonic master")}</span>
           <input
             type="checkbox"
             checked={stage.export_ambisonic}
@@ -480,7 +481,7 @@ export function StageBoard({ project, onRefresh }: Props) {
           />
         </label>
         <label className="stage-field">
-          <span>Room tail (s)</span>
+          <span>{t("Room tail (s)")}</span>
           <input
             type="number"
             min={0}
@@ -491,11 +492,11 @@ export function StageBoard({ project, onRefresh }: Props) {
           />
         </label>
         <button type="button" className="button button--primary" onClick={save} disabled={saving || !dirty}>
-          {saving ? "Saving…" : dirty ? "Save stage" : "Saved"}
+          {saving ? "Saving…" : dirty ? t("Save stage") : t("Saved")}
         </button>
       </div>
 
-      <div className="stage-tabs" role="tablist" aria-label="Scenes">
+      <div className="stage-tabs" role="tablist" aria-label={t("Scenes")}>
         {scenes.map((item) => {
           const key = String(item.id);
           const staged = Boolean(stage.scenes[key]?.actors.length);
@@ -514,8 +515,8 @@ export function StageBoard({ project, onRefresh }: Props) {
               }}
             >
               <span className="stage-tab__n">{item.id}</span>
-              <span className="stage-tab__label">{item.heading || `Scene ${item.id}`}</span>
-              {staged ? <span className="stage-tab__dot" aria-label="staged" /> : null}
+              <span className="stage-tab__label">{item.heading || t("Scene {n}", { n: item.id })}</span>
+              {staged ? <span className="stage-tab__dot" aria-label={t("staged")} /> : null}
             </button>
           );
         })}
@@ -523,9 +524,9 @@ export function StageBoard({ project, onRefresh }: Props) {
 
       {!scene ? (
         <div className="stage-empty">
-          <p>This scene is not staged yet.</p>
+          <p>{t("This scene is not staged yet.")}</p>
           <button type="button" className="button" onClick={stageSceneFromCast}>
-            <Sparkle size={14} /> Spread the cast
+            <Sparkle size={14} /> {t("Spread the cast")}
           </button>
         </div>
       ) : (
@@ -537,7 +538,7 @@ export function StageBoard({ project, onRefresh }: Props) {
                 className="button stage-transport__play"
                 onClick={() => void togglePlay()}
                 disabled={!previewUrl || previewBusy}
-                aria-label={playing ? "Pause scene preview" : "Play scene preview"}
+                aria-label={playing ? t("Pause scene preview") : t("Play scene preview")}
               >
                 {playing ? <Pause size={14} weight="fill" /> : <Play size={14} weight="fill" />}
               </button>
@@ -550,14 +551,14 @@ export function StageBoard({ project, onRefresh }: Props) {
                 value={playhead ?? 0}
                 disabled={!previewUrl || !duration || previewBusy}
                 onChange={(event) => seekPreview(Number(event.target.value))}
-                aria-label="Scene preview position"
+                aria-label={t("Scene preview position")}
               />
               <span className="stage-transport__time">
                 {previewBusy
-                  ? `rendering preview… ${Math.round((previewJob?.progress ?? 0) * 100)}%`
+                  ? t("rendering preview… {p}%", { p: Math.round((previewJob?.progress ?? 0) * 100) })
                   : previewUrl
                     ? `${playhead === null ? "—" : playhead.toFixed(1)} / ${duration ? duration.toFixed(1) : "0.0"} s`
-                    : "no preview"}
+                    : t("no preview")}
               </span>
             </div>
             <svg
@@ -569,7 +570,7 @@ export function StageBoard({ project, onRefresh }: Props) {
               onPointerLeave={onPointerUp}
             >
               <text x={STAGE_W / 2} y={18} textAnchor="middle" className="stage-wall-label">
-                front wall
+                {t("front wall")}
               </text>
               <rect
                 x={30}
@@ -640,8 +641,8 @@ export function StageBoard({ project, onRefresh }: Props) {
                     tabIndex={0}
                     role="button"
                     aria-label={
-                      `${actor.speaker}, ${distance.toFixed(1)} metres` +
-                      (motion ? `, walks ${pathLength(motion)} m` : "")
+                      t("{name}, {d} metres", { name: actor.speaker, d: distance.toFixed(1) }) +
+                      (motion ? t(", walks {d} m", { d: pathLength(motion) }) : "")
                     }
                     onKeyDown={(event) => {
                       // Keyboard nudging keeps the stage operable without a
@@ -708,7 +709,7 @@ export function StageBoard({ project, onRefresh }: Props) {
                           }}
                           tabIndex={0}
                           role="button"
-                          aria-label={`waypoint ${index + 1} at ${key[0].toFixed(1)} seconds`}
+                          aria-label={t("waypoint {n} at {t} seconds", { n: index + 1, t: key[0].toFixed(1) })}
                         />
                       );
                     })}
@@ -729,7 +730,7 @@ export function StageBoard({ project, onRefresh }: Props) {
               />
             ) : null}
             <div className="stage-canvas__foot">
-              <span>drag to move · arrow keys nudge 25 cm (Shift: 1 m)</span>
+              <span>{t("drag to move · arrow keys nudge 25 cm (Shift: 1 m)")}</span>
               <span className="stage-canvas__dims">
                 {roomDims[0]} × {roomDims[1]} × {roomDims[2]} m
               </span>
@@ -739,7 +740,7 @@ export function StageBoard({ project, onRefresh }: Props) {
           <div className="stage-side">
             <div className="stage-side__actions">
               <button type="button" className="button" onClick={stageSceneFromCast}>
-                <Sparkle size={14} /> Spread the cast
+                <Sparkle size={14} /> {t("Spread the cast")}
               </button>
               <button
                 type="button"
@@ -753,40 +754,40 @@ export function StageBoard({ project, onRefresh }: Props) {
                     const jobScene = Number((job.payload as Record<string, unknown>).scene ?? NaN);
                     if (Number.isFinite(jobScene) && jobScene !== Number(sceneKey)) {
                       setError(
-                        `a preview for scene ${jobScene} is still rendering — try again when it finishes`,
+                        t("a preview for scene {n} is still rendering — try again when it finishes", { n: jobScene }),
                       );
                       return;
                     }
                     setPreviewJob(job);
                   } catch (exc) {
-                    setError(exc instanceof ApiError ? exc.message : "preview failed");
+                    setError(exc instanceof ApiError ? exc.message : t("preview failed"));
                   }
                 }}
               >
                 {previewBusy ? <span className="spinner" /> : <Play size={14} />}
-                {previewBusy ? "Rendering…" : "Audition scene"}
+                {previewBusy ? t("Rendering…") : t("Audition scene")}
               </button>
               <button
                 type="button"
                 className="button"
                 onClick={() => patchScene(sceneKey, () => emptyScene(stage))}
-                title="Clear this scene"
+                title={t("Clear this scene")}
               >
-                <ArrowCounterClockwise size={14} /> Clear
+                <ArrowCounterClockwise size={14} /> {t("Clear")}
               </button>
             </div>
 
             {previewBusy ? (
               <p className="stage-hint">
-                Rendering the scene preview… {Math.round((previewJob?.progress ?? 0) * 100)}%
+                {t("Rendering the scene preview…")} {Math.round((previewJob?.progress ?? 0) * 100)}%
               </p>
             ) : previewUrl ? (
-              <p className="stage-hint">Scene preview ready — use the transport above the board.</p>
+              <p className="stage-hint">{t("Scene preview ready — use the transport above the board.")}</p>
             ) : null}
 
             {unstaged.length ? (
               <div className="stage-add">
-                <span className="stage-side__title">Add to the room</span>
+                <span className="stage-side__title">{t("Add to the room")}</span>
                 {unstaged.map((speaker) => (
                   <button key={speaker} type="button" className="chip" onClick={() => addSpeaker(speaker)}>
                     {speaker}
@@ -814,7 +815,7 @@ export function StageBoard({ project, onRefresh }: Props) {
                 onRemove={() => removeSpeaker(selectedActor.speaker)}
               />
             ) : (
-              <p className="stage-hint">Select a speaker on the stage to edit them.</p>
+              <p className="stage-hint">{t("Select a speaker on the stage to edit them.")}</p>
             )}
 
             <ListenerPanel
@@ -856,7 +857,7 @@ function ListenerGlyph({
       <circle cx={cx} cy={cy} r={9} className="stage-listener__head" />
       <line x1={cx} y1={cy} x2={tipX} y2={tipY} className="stage-listener__arrow" />
       <text x={cx} y={cy + 24} textAnchor="middle" className="stage-listener__label">
-        listener
+        {t("listener")}
       </text>
     </g>
   );
@@ -927,7 +928,7 @@ function TimeField({
   };
   return (
     <label className="stage-num">
-      <span>time</span>
+      <span>{t("time")}</span>
       <span className="stage-time">
         <input
           type="number"
@@ -935,7 +936,7 @@ function TimeField({
           max={Math.floor(max / 60)}
           step={1}
           value={minutes}
-          aria-label="keyframe minutes"
+          aria-label={t("keyframe minutes")}
           onChange={(event) => {
             const next = Number(event.target.value);
             if (Number.isFinite(next)) commit(next, seconds);
@@ -948,7 +949,7 @@ function TimeField({
           max={59}
           step={1}
           value={seconds}
-          aria-label="keyframe seconds"
+          aria-label={t("keyframe seconds")}
           onChange={(event) => {
             const next = Number(event.target.value);
             if (Number.isFinite(next)) commit(minutes, next);
@@ -980,7 +981,7 @@ function RoomPanel({
   ];
   return (
     <div className="stage-panel">
-      <span className="stage-side__title">Room</span>
+      <span className="stage-side__title">{t("Room")}</span>
       <div className="stage-presets">
         {presets.map((preset) => (
           <button
@@ -1005,7 +1006,7 @@ function RoomPanel({
       </div>
       <div className="stage-num-row">
         <NumberField
-          label="width"
+          label={t("width")}
           value={room.dims_m[0]}
           min={0.5}
           max={20}
@@ -1014,7 +1015,7 @@ function RoomPanel({
           onChange={(value) => onChange({ ...scene, room: { ...room, dims_m: [value, room.dims_m[1], room.dims_m[2]] } })}
         />
         <NumberField
-          label="depth"
+          label={t("depth")}
           value={room.dims_m[1]}
           min={0.5}
           max={20}
@@ -1023,7 +1024,7 @@ function RoomPanel({
           onChange={(value) => onChange({ ...scene, room: { ...room, dims_m: [room.dims_m[0], value, room.dims_m[2]] } })}
         />
         <NumberField
-          label="height"
+          label={t("height")}
           value={room.dims_m[2]}
           min={0.5}
           max={6}
@@ -1033,7 +1034,7 @@ function RoomPanel({
         />
       </div>
       <label className="stage-slider">
-        <span>walls</span>
+        <span>{t("walls")}</span>
         <input
           type="range"
           min={0.02}
@@ -1048,7 +1049,7 @@ function RoomPanel({
         <em>{room.absorption[0].toFixed(2)}</em>
       </label>
       <label className="stage-slider">
-        <span>reflections</span>
+        <span>{t("reflections")}</span>
         <input
           type="range"
           min={0}
@@ -1057,7 +1058,7 @@ function RoomPanel({
           value={room.reflections}
           onChange={(event) => onChange({ ...scene, room: { ...room, reflections: Number(event.target.value) } })}
         />
-        <em>{room.reflections === 0 ? "off" : `order ${room.reflections}`}</em>
+        <em>{room.reflections === 0 ? t("off") : t("order {n}", { n: room.reflections })}</em>
       </label>
     </div>
   );
@@ -1131,11 +1132,11 @@ function ActorPanel({
         {actor.speaker}
       </span>
       <p className="stage-readout">
-        {distance.toFixed(2)} m away, {bearing}° {Math.abs(bearing) < 12 ? "ahead" : bearing > 0 ? "left" : "right"}
+        {distance.toFixed(2)} {t("m away")}, {bearing}° {Math.abs(bearing) < 12 ? t("ahead") : bearing > 0 ? t("left") : t("right")}
       </p>
       {path ? (
         <p className="stage-readout stage-readout--motion">
-          walks {pathLength(path)} m, {path.keys[0][0].toFixed(1)} s →{" "}
+          {t("walks")} {pathLength(path)} m, {path.keys[0][0].toFixed(1)} s →{" "}
           {path.keys[path.keys.length - 1][0].toFixed(1)} s
         </p>
       ) : null}
@@ -1159,7 +1160,7 @@ function ActorPanel({
           onChange={(value) => onChange({ position_m: [actor.position_m[0], value, actor.position_m[2]] })}
         />
         <NumberField
-          label="height"
+          label={t("height")}
           value={actor.position_m[2]}
           min={0}
           max={room[2]}
@@ -1169,7 +1170,7 @@ function ActorPanel({
         />
       </div>
       <label className="stage-slider">
-        <span>facing</span>
+        <span>{t("facing")}</span>
         <input
           type="range"
           min={-180}
@@ -1181,7 +1182,7 @@ function ActorPanel({
         <em>{actor.facing_deg}°</em>
       </label>
       <label className="stage-slider">
-        <span>trim</span>
+        <span>{t("trim")}</span>
         <input
           type="range"
           min={-48}
@@ -1193,7 +1194,7 @@ function ActorPanel({
         <em>{actor.gain_db} dB</em>
       </label>
       <label className="stage-slider">
-        <span>in room</span>
+        <span>{t("in room")}</span>
         <input
           type="range"
           min={0}
@@ -1205,10 +1206,10 @@ function ActorPanel({
         <em>{Math.round(actor.direct * 100)}%</em>
       </label>
       <p className="stage-hint">
-        Lower “in room” pulls the voice towards a dry, centred narration.
+        {t("Lower “in room” pulls the voice towards a dry, centred narration.")}
       </p>
       <div className="stage-motion">
-        <span className="stage-side__title">Motion path</span>
+        <span className="stage-side__title">{t("Motion path")}</span>
         {path ? (
           <>
             <div className="stage-motion__keys">
@@ -1225,7 +1226,7 @@ function ActorPanel({
                       type="button"
                       className="chip"
                       onClick={() => removeKey(index)}
-                      aria-label={`remove waypoint ${index + 1}`}
+                      aria-label={t("remove waypoint {n}", { n: index + 1 })}
                     >
                       ✕
                     </button>
@@ -1250,7 +1251,7 @@ function ActorPanel({
                       onChange={(value) => updateKey(index, { y: value })}
                     />
                     <NumberField
-                      label="height"
+                      label={t("height")}
                       value={key[3]}
                       min={0}
                       max={room[2]}
@@ -1264,27 +1265,25 @@ function ActorPanel({
             </div>
             <div className="stage-motion__actions">
               <button type="button" className="button" onClick={addKey}>
-                ＋ keyframe
+                {t("＋ keyframe")}
               </button>
               <button type="button" className="button button--ghost" onClick={() => onPathChange(() => [])}>
-                Clear path
+                {t("Clear path")}
               </button>
             </div>
           </>
         ) : (
           <>
             <button type="button" className="button" onClick={seedWalk}>
-              Add walk
+              {t("Add walk")}
             </button>
-            <p className="stage-hint">
-              A walk is two keyframes on the scene clock; drag the handles on the board
-              or edit the numbers.
+            <p className="stage-hint">{t("A walk is two keyframes on the scene clock; drag the handles on the board or edit the numbers.")}
             </p>
           </>
         )}
       </div>
       <button type="button" className="button button--ghost" onClick={onRemove}>
-        <SpeakerHigh size={14} /> Remove from scene
+        <SpeakerHigh size={14} /> {t("Remove from scene")}
       </button>
     </div>
   );
@@ -1296,7 +1295,7 @@ function ListenerPanel({ scene, onChange }: { scene: SceneStage; onChange: (next
   return (
     <div className="stage-panel">
       <span className="stage-side__title">
-        <HardDrives size={14} /> Listener
+        <HardDrives size={14} /> {t("Listener")}
       </span>
       <div className="stage-num-row">
         <NumberField
@@ -1318,7 +1317,7 @@ function ListenerPanel({ scene, onChange }: { scene: SceneStage; onChange: (next
           onChange={(value) => onChange({ ...scene, listener: { ...scene.listener, position_m: [x, value, z] } })}
         />
         <NumberField
-          label="height"
+          label={t("height")}
           value={z}
           min={0}
           max={room[2]}
@@ -1328,7 +1327,7 @@ function ListenerPanel({ scene, onChange }: { scene: SceneStage; onChange: (next
         />
       </div>
       <label className="stage-slider">
-        <span>facing</span>
+        <span>{t("facing")}</span>
         <input
           type="range"
           min={-180}
@@ -1339,7 +1338,7 @@ function ListenerPanel({ scene, onChange }: { scene: SceneStage; onChange: (next
         />
         <em>{scene.listener.facing_deg}°</em>
       </label>
-      <p className="stage-hint">Everything the mix renders is heard from here.</p>
+      <p className="stage-hint">{t("Everything the mix renders is heard from here.")}</p>
     </div>
   );
 }

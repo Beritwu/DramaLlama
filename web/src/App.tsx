@@ -4,8 +4,12 @@ import { NewProjectPage } from "./pages/NewProjectPage";
 import { ProjectPage } from "./pages/ProjectPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { useLangVersion } from "./i18n";
 
 export default function App() {
+  // Subscribes the whole tree to language changes; re-renders every t() call.
+  useLangVersion();
+
   return (
     <BrowserRouter>
       <Routes>

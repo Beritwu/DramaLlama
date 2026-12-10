@@ -10,6 +10,7 @@ import {
 import { api } from "../api";
 import type { EngineInfo, EngineName, Language } from "../types";
 import { autoEngine, engineLabel } from "../utils";
+import { t } from "../i18n";
 
 const SAMPLE = `# THE HOUSE ON BELLWEATHER ROAD
 
@@ -69,7 +70,7 @@ export function NewProjectPage() {
 
   async function createProject() {
     if (!scriptText.trim()) {
-      setError("Paste a script first — even a single scene is enough.");
+      setError(t("Paste a script first — even a single scene is enough."));
       return;
     }
     setCreating(true);
@@ -83,7 +84,7 @@ export function NewProjectPage() {
       });
       navigate(`/projects/${project.id}`);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not create project");
+      setError(reason instanceof Error ? reason.message : t("Could not create project"));
       setCreating(false);
     }
   }
@@ -100,15 +101,15 @@ export function NewProjectPage() {
     <div className="page">
       <Link to="/" className="back-link">
         <ArrowLeft size={13} />
-        Projects
+        {t("Projects")}
       </Link>
 
       <div className="project-header">
         <div>
-          <p className="eyebrow">New drama</p>
-          <h1 className="project-title">Start with the page.</h1>
+          <p className="eyebrow">{t("New drama")}</p>
+          <h1 className="project-title">{t("Start with the page.")}</h1>
           <p className="project-sub">
-            Paste a screenplay, Markdown drama, or plain text scene
+            {t("Paste a screenplay, Markdown drama, or plain text scene")}
           </p>
         </div>
       </div>
@@ -124,23 +125,23 @@ export function NewProjectPage() {
         <section className="panel form-card">
           <div className="field">
             <label className="label" htmlFor="project-title">
-              Title <span>optional — detected from the script</span>
+              {t("Title")} <span>{t("optional — detected from the script")}</span>
             </label>
             <input
               id="project-title"
               className="input"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="The House on Bellweather Road"
+              placeholder={t("The House on Bellweather Road")}
               autoComplete="off"
             />
           </div>
 
           <div className="field">
             <span className="label">
-              Language <span>parsing and Whisper alignment</span>
+              {t("Language")} <span>{t("parsing and Whisper alignment")}</span>
             </span>
-            <div className="segmented" role="group" aria-label="Language">
+            <div className="segmented" role="group" aria-label={t("Language")}>
               <button
                 type="button"
                 className={`segment${language === "en" ? " active" : ""}`}
@@ -148,7 +149,7 @@ export function NewProjectPage() {
                 aria-pressed={language === "en"}
               >
                 <MicrophoneStage size={14} />
-                English
+                {t("English")}
               </button>
               <button
                 type="button"
@@ -157,14 +158,14 @@ export function NewProjectPage() {
                 aria-pressed={language === "de"}
               >
                 <MicrophoneStage size={14} />
-                Deutsch
+                {t("Deutsch")}
               </button>
             </div>
           </div>
 
           <div className="field">
             <label className="label" htmlFor="project-engine">
-              Engine <span>project default · can be changed per stem</span>
+              {t("Engine")} <span>{t("project default · can be changed per stem")}</span>
             </label>
             <select
               id="project-engine"
@@ -179,7 +180,7 @@ export function NewProjectPage() {
               }
             >
               <option value="auto">
-                Auto · {engineLabel(newProjectEngine)}
+                {t("Auto")} · {engineLabel(newProjectEngine)}
               </option>
               {engines
                 .filter(
@@ -192,8 +193,8 @@ export function NewProjectPage() {
                   <option key={engine.name} value={engine.name}>
                     {engineLabel(engine.name)}
                     {engine.voice_mode === "preset"
-                      ? " · preset / persona voices"
-                      : " · reference voices"}
+                      ? t(" · preset / persona voices")
+                      : t(" · reference voices")}
                   </option>
                 ))}
             </select>
@@ -201,7 +202,7 @@ export function NewProjectPage() {
 
           <div className="field">
             <label className="label" htmlFor="script-text">
-              Script <span>dialogue is kept verbatim</span>
+              {t("Script")} <span>{t("dialogue is kept verbatim")}</span>
             </label>
             <textarea
               id="script-text"
@@ -213,10 +214,10 @@ export function NewProjectPage() {
             />
             <div className="sample-row">
               <button type="button" className="text-button" onClick={loadSample}>
-                Load a sample scene
+                {t("Load a sample scene")}
               </button>
               <span className="panel-sub">
-                {scriptText ? `${scriptText.split("\n").length} lines` : "UTF-8 text"}
+                {scriptText ? `${scriptText.split("\n").length} ${t("lines")}` : t("UTF-8 text")}
               </span>
             </div>
           </div>
@@ -228,56 +229,51 @@ export function NewProjectPage() {
               disabled={creating}
             >
               {creating ? <span className="spinner" /> : <Sparkle size={16} weight="fill" />}
-              {creating ? "Reading the script…" : "Create project"}
+              {creating ? t("Reading the script…") : t("Create project")}
             </button>
             <Link to="/" className="button button-ghost">
-              Cancel
+              {t("Cancel")}
             </Link>
           </div>
         </section>
 
         <aside className="panel how-card">
-          <h3>From page to speakers</h3>
-          <p>One parser, one cast, one finished mix.</p>
+          <h3>{t("From page to speakers")}</h3>
+          <p>{t("One parser, one cast, one finished mix.")}</p>
 
           <div className="how-step">
             <span className="step-num-lg">01</span>
             <div>
-              <h4>Parse the page</h4>
+              <h4>{t("Parse the page")}</h4>
               <p>
-                Scene headings, speaker labels, parentheticals and stage
-                directions become structured lines. The raw text is never
-                rewritten.
+                {t("Scene headings, speaker labels, parentheticals and stage directions become structured lines. The raw text is never rewritten.")}
               </p>
             </div>
           </div>
           <div className="how-step">
             <span className="step-num-lg">02</span>
             <div>
-              <h4>Build the stems</h4>
+              <h4>{t("Build the stems")}</h4>
               <p>
-                Lines are grouped by scene and speaker. Each character gets one
-                continuous performance per scene, not a fresh voice per line.
+                {t("Lines are grouped by scene and speaker. Each character gets one continuous performance per scene, not a fresh voice per line.")}
               </p>
             </div>
           </div>
           <div className="how-step">
             <span className="step-num-lg">03</span>
             <div>
-              <h4>Perform and cut</h4>
+              <h4>{t("Perform and cut")}</h4>
               <p>
-                The chosen engine renders the stem. Whisper finds every word
-                on CPU, then the stem is cut back into individual line clips.
+                {t("The chosen engine renders the stem. Whisper finds every word on CPU, then the stem is cut back into individual line clips.")}
               </p>
             </div>
           </div>
           <div className="how-step">
             <span className="step-num-lg">04</span>
             <div>
-              <h4>Sound and mix</h4>
+              <h4>{t("Sound and mix")}</h4>
               <p>
-                Search the local SFX library, place beds and one-shots, then
-                duck, EQ and master to podcast or broadcast loudness.
+                {t("Search the local SFX library, place beds and one-shots, then duck, EQ and master to podcast or broadcast loudness.")}
               </p>
             </div>
           </div>
@@ -285,12 +281,7 @@ export function NewProjectPage() {
           <div className="engine-note">
             <MagicWand size={15} weight="fill" />
             <span>
-              The engine is a project default, not a language: Breeze designs
-              reference voices for English, Breeze-DE for German, Chatterbox
-              and CosyVoice clone a sample in either language (new German
-              projects start on CosyVoice when it is installed), Suno renders dialogue
-              through BetterSuno with preset or persona voices. All share the
-              same stem and alignment pipeline, and each stem can override it.
+              {t("The engine is a project default, not a language: Breeze designs reference voices for English, Breeze-DE for German, Chatterbox and CosyVoice clone a sample in either language (new German projects start on CosyVoice when it is installed), Suno renders dialogue through BetterSuno with preset or persona voices. All share the same stem and alignment pipeline, and each stem can override it.")}
             </span>
           </div>
         </aside>

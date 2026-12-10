@@ -24,6 +24,7 @@ import { SyncEngine, type ScheduleSegment } from "../audio/syncEngine";
 import { computeTimeline, segIdOf, type Cut } from "../audio/timeline";
 import type { Cue, Project, SfxItem, Stem, Take } from "../types";
 import { formatDuration, speakerColor, speakerStyle } from "../utils";
+import { t } from "../i18n";
 
 interface Props {
   project: Project;
@@ -918,8 +919,8 @@ export function MultiTrackEditor({
           ctx.font = "12px sans-serif";
           ctx.fillText(
             kind.cueLane === "music"
-              ? "No music cues — add them in Sound."
-              : "No SFX cues — add beds or one-shots in Sound.",
+              ? t("No music cues — add them in Sound.")
+              : t("No SFX cues — add beds or one-shots in Sound."),
             Math.max(8, toX(start) + 8),
             mid + 4,
           );
@@ -1928,7 +1929,7 @@ export function MultiTrackEditor({
     commitCuts(stemId, next);
     setSelection(null);
     setSelected(null);
-    flashHint(`Cut ${span.toFixed(2)}s out of the timeline.`);
+    flashHint(t("Cut {n}s out of the timeline.", { n: span.toFixed(2) }));
     return true;
   }, [selection, pending, slots, pushHistory, commitCuts, flashHint]);
 
@@ -2136,7 +2137,7 @@ export function MultiTrackEditor({
         return cut ? { stemId: ref.stemId, cut: { ...cut } } : null;
       })
       .filter((v): v is { stemId: string; cut: Cut } => v != null);
-    flashHint(`Copied ${clipboardRef.current.length} clip(s) — Ctrl+V pastes them.`);
+    flashHint(t("Copied {n} clip(s) — Ctrl+V pastes them.", { n: clipboardRef.current.length }));
     return true;
   }, [clipSelection, pending, flashHint]);
 
@@ -2647,7 +2648,7 @@ export function MultiTrackEditor({
       await onRefresh();
     } catch (reason) {
       setAlignError(
-        reason instanceof Error ? reason.message : "Could not align to script",
+        reason instanceof Error ? reason.message : t("Could not align to script"),
       );
     } finally {
       setAlignState("idle");
@@ -2662,11 +2663,10 @@ export function MultiTrackEditor({
         <div>
           <h2 className="panel-title">
             <Scissors size={15} weight="fill" />
-            Cut board
+            {t("Cut board")}
           </h2>
           <p className="panel-note">
-            Cuts follow the script order — drag a clip to move it, edges to trim,
-            Alt/Ctrl-drag to slip, double-click to edit. Shift+? lists all keys.
+            {t("Cuts follow the script order — drag a clip to move it, edges to trim, Alt/Ctrl-drag to slip, double-click to edit. Shift+? lists all keys.")}
           </p>
         </div>
         <div className="panel-actions">
@@ -2677,8 +2677,8 @@ export function MultiTrackEditor({
             disabled={savingAll || savingCues || dirtyCount > 0 || alignState === "running"}
             title={
               dirtyCount > 0
-                ? "Save or discard your edits first — aligning would overwrite moved sections"
-                : "Re-sort all cuts by their appearance in the main script (Viktoria 1, Andreas 1, Grandmother 1, Viktoria 2, ...)"
+                ? t("Save or discard your edits first — aligning would overwrite moved sections")
+                : t("Re-sort all cuts by their appearance in the main script (Viktoria 1, Andreas 1, Grandmother 1, Viktoria 2, ...)")
             }
           >
             {alignState === "running" ? <span className="spinner" /> : null}
@@ -2691,8 +2691,8 @@ export function MultiTrackEditor({
             type="button"
             className="button button-ghost button-sm"
             onClick={() => setShowShortcuts((v) => !v)}
-            title="Keyboard shortcuts (Shift+?)"
-            aria-label="Show keyboard shortcuts"
+            title={t("Keyboard shortcuts (Shift+?)")}
+            aria-label={t("Show keyboard shortcuts")}
           >
             Keys
           </button>
@@ -2700,12 +2700,12 @@ export function MultiTrackEditor({
             type="button"
             className="button button-ghost button-sm"
             onClick={toggleFullscreen}
-            title="Fullscreen the Cut page (F) — fits the whole editor on screen"
-            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen the Cut page"}
+            title={t("Fullscreen the Cut page (F) — fits the whole editor on screen")}
+            aria-label={isFullscreen ? t("Exit fullscreen") : t("Fullscreen the Cut page")}
             aria-pressed={isFullscreen}
           >
             <CornersOut size={14} />
-            {isFullscreen ? "Exit" : "Fullscreen"}
+            {isFullscreen ? t("Exit") : t("Fullscreen")}
           </button>
           {project.mix_stale ? <span className="render-warn">mix stale</span> : null}
           <button
@@ -2715,12 +2715,12 @@ export function MultiTrackEditor({
             onClick={() => void saveAll()}
             title={
               dirtyCueIds.length > 0
-                ? `Save ${dirtyCueIds.length} cue edit${dirtyCueIds.length === 1 ? "" : "s"} plus cuts`
-                : "Save all dirty cuts"
+                ? t("Save {n} cue edits plus cuts", { n: dirtyCueIds.length })
+                : t("Save all dirty cuts")
             }
           >
             {savingAll || savingCues ? <span className="spinner" /> : <FloppyDisk size={14} />}
-            {savingAll || savingCues ? "Saving…" : `Save all (${dirtyCount})`}
+            {savingAll || savingCues ? t("Saving…") : `${t("Save all")} (${dirtyCount})`}
           </button>
         </div>
       </section>
@@ -2742,7 +2742,7 @@ export function MultiTrackEditor({
             type="button"
             className="button button-ghost button-sm"
             onClick={reassignMissingCuts}
-            title="Rebind clips with missing takes to each stem's selected take"
+            title={t("Rebind clips with missing takes to each stem's selected take")}
           >
             Use selected take
           </button>
@@ -2753,49 +2753,49 @@ export function MultiTrackEditor({
         <div
           className="panel mt-shortcuts"
           role="dialog"
-          aria-label="Keyboard shortcuts"
+          aria-label={t("Keyboard shortcuts")}
           style={{ marginBottom: 12, padding: "14px 18px" }}
         >
           <div className="mt-selection-head">
-            <strong>Keyboard shortcuts</strong>
+            <strong>{t("Keyboard shortcuts")}</strong>
             <span className="panel-sub">global on the Cut page · Suno Studio parity</span>
             <button
               type="button"
               className="button button-ghost button-sm"
               onClick={() => setShowShortcuts(false)}
-              title="Close (Esc)"
-              aria-label="Close keyboard shortcuts"
+              title={t("Close (Esc)")}
+              aria-label={t("Close keyboard shortcuts")}
             >
               ×
             </button>
           </div>
           <div className="mt-selection-controls" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "4px 18px" }}>
-            <span><b>Space</b> · play / pause</span>
-            <span><b>P / Alt+Space</b> · play from mark</span>
-            <span><b>Ctrl/Cmd+E</b> · cut marked range</span>
-            <span><b>Backspace/Del</b> · cut range / delete clip</span>
-            <span><b>0</b> · disable / enable clip</span>
-            <span><b>Ctrl/Cmd+D</b> · duplicate clip</span>
-            <span><b>Ctrl/Cmd+C/X/V</b> · copy / cut / paste clip</span>
-            <span><b>Ctrl/Cmd+Z</b> · undo</span>
-            <span><b>Ctrl+Shift+Z / Ctrl+Y</b> · redo</span>
-            <span><b>Ctrl/Cmd+S</b> · save all</span>
-            <span><b>←/→</b> · nudge clip (Shift: coarse)</span>
-            <span><b>Shift+←/→</b> · extend marked section</span>
-            <span><b>↑/↓</b> · select prev / next clip</span>
-            <span><b>Shift+M / Shift+S</b> · mute / solo track</span>
-            <span><b>+ / −</b> · zoom 25% steps (Ctrl/Cmd too)</span>
-            <span><b>Z</b> · zoom to selection</span>
-            <span><b>F</b> · fullscreen Cut page (Shift+F: fade)</span>
-            <span><b>Shift+?</b> · this dialog</span>
-            <span><b>Esc</b> · clear mark / close</span>
-            <span><b>LMB-drag</b> · free range (no clip marked)</span>
-            <span><b>Click clip</b> · select · drag again to move</span>
-            <span><b>Shift-click clip</b> · add / remove from selection</span>
-            <span><b>Drag top corners</b> · fade in / out</span>
-            <span><b>Right-click clip</b> · actions menu</span>
-            <span><b>Double-click ruler</b> · open clip editor</span>
-            <span><b>Double-click</b> · open clip editor</span>
+            <span><b>Space</b>{t(" · play / pause")}</span>
+            <span><b>P / Alt+Space</b>{t(" · play from mark")}</span>
+            <span><b>Ctrl/Cmd+E</b>{t(" · cut marked range")}</span>
+            <span><b>Backspace/Del</b>{t(" · cut range / delete clip")}</span>
+            <span><b>0</b>{t(" · disable / enable clip")}</span>
+            <span><b>Ctrl/Cmd+D</b>{t(" · duplicate clip")}</span>
+            <span><b>Ctrl/Cmd+C/X/V</b>{t(" · copy / cut / paste clip")}</span>
+            <span><b>Ctrl/Cmd+Z</b>{t(" · undo")}</span>
+            <span><b>Ctrl+Shift+Z / Ctrl+Y</b>{t(" · redo")}</span>
+            <span><b>Ctrl/Cmd+S</b>{t(" · save all")}</span>
+            <span><b>←/→</b>{t(" · nudge clip (Shift: coarse)")}</span>
+            <span><b>Shift+←/→</b>{t(" · extend marked section")}</span>
+            <span><b>↑/↓</b>{t(" · select prev / next clip")}</span>
+            <span><b>Shift+M / Shift+S</b>{t(" · mute / solo track")}</span>
+            <span><b>+ / −</b>{t(" · zoom 25% steps (Ctrl/Cmd too)")}</span>
+            <span><b>Z</b>{t(" · zoom to selection")}</span>
+            <span><b>F</b>{t(" · fullscreen Cut page (Shift+F: fade)")}</span>
+            <span><b>Shift+?</b>{t(" · this dialog")}</span>
+            <span><b>Esc</b>{t(" · clear mark / close")}</span>
+            <span><b>LMB-drag</b>{t(" · free range (no clip marked)")}</span>
+            <span><b>Click clip</b>{t(" · select · drag again to move")}</span>
+            <span><b>Shift-click clip</b>{t(" · add / remove from selection")}</span>
+            <span><b>Drag top corners</b>{t(" · fade in / out")}</span>
+            <span><b>Right-click clip</b>{t(" · actions menu")}</span>
+            <span><b>Double-click ruler</b>{t(" · open clip editor")}</span>
+            <span><b>Double-click</b>{t(" · open clip editor")}</span>
           </div>
         </div>
       ) : null}
@@ -2803,7 +2803,7 @@ export function MultiTrackEditor({
       <div
         className="panel mt-timeline"
         tabIndex={0}
-        aria-label="Multitrack timeline. Left click sets the playhead, Space plays or pauses, double-click opens the clip editor, Shift+question-mark lists all shortcuts."
+        aria-label={t("Multitrack timeline. Left click sets the playhead, Space plays or pauses, double-click opens the clip editor, Shift+question-mark lists all shortcuts.")}
       >
         {/* transport */}
         <div className="mt-toolbar">
@@ -2811,8 +2811,8 @@ export function MultiTrackEditor({
             type="button"
             className="button button-primary button-sm"
             onClick={() => void togglePlay()}
-            title="Play or pause all tracks (Space)"
-            aria-label={playing ? "Pause all tracks" : "Play all tracks"}
+            title={t("Play or pause all tracks (Space)")}
+            aria-label={playing ? t("Pause all tracks") : t("Play all tracks")}
           >
             {playing ? <Pause size={14} /> : <Play size={14} />}
           </button>
@@ -2820,18 +2820,18 @@ export function MultiTrackEditor({
             {playhead.toFixed(1)}s / {total.toFixed(1)}s
           </span>
           <span className="mt-sep" />
-          <div className="mt-zoom" role="group" aria-label="Timeline zoom">
+          <div className="mt-zoom" role="group" aria-label={t("Timeline zoom")}>
             <button
               type="button"
               className="button button-ghost button-sm mt-zoom-btn"
               onClick={zoomOut}
               disabled={total <= 0 || !zoomed}
-              title="Zoom out 25% (−)"
-              aria-label="Zoom out"
+              title={t("Zoom out 25% (−)")}
+              aria-label={t("Zoom out")}
             >
               −
             </button>
-            <span className="mt-zoom-pct" aria-live="polite" title="Visible portion of the timeline">
+            <span className="mt-zoom-pct" aria-live="polite" title={t("Visible portion of the timeline")}>
               {Math.round((total / Math.max(0.001, viewEnd - viewStart)) * 100)}%
             </span>
             <button
@@ -2839,8 +2839,8 @@ export function MultiTrackEditor({
               className="button button-ghost button-sm mt-zoom-btn"
               onClick={zoomIn}
               disabled={total <= 0}
-              title="Zoom in 25% (+), centered on the selection"
-              aria-label="Zoom in"
+              title={t("Zoom in 25% (+), centered on the selection")}
+              aria-label={t("Zoom in")}
             >
               +
             </button>
@@ -2850,8 +2850,8 @@ export function MultiTrackEditor({
             className="button button-ghost button-sm"
             onClick={() => pan(-1)}
             disabled={!zoomed}
-            title="Pan left"
-            aria-label="Pan left"
+            title={t("Pan left")}
+            aria-label={t("Pan left")}
           >
             <CaretLeft size={14} />
           </button>
@@ -2860,8 +2860,8 @@ export function MultiTrackEditor({
             className="button button-ghost button-sm"
             onClick={() => pan(1)}
             disabled={!zoomed}
-            title="Pan right"
-            aria-label="Pan right"
+            title={t("Pan right")}
+            aria-label={t("Pan right")}
           >
             <CaretRight size={14} />
           </button>
@@ -2870,7 +2870,7 @@ export function MultiTrackEditor({
             className="button button-ghost button-sm"
             onClick={zoomToSelection}
             disabled={selected == null}
-            title="Zoom to the selected region"
+            title={t("Zoom to the selected region")}
           >
             Selection
           </button>
@@ -2879,7 +2879,7 @@ export function MultiTrackEditor({
             className="button button-ghost button-sm"
             onClick={() => setView(null)}
             disabled={!zoomed}
-            title="Show the whole timeline"
+            title={t("Show the whole timeline")}
           >
             Fit
           </button>
@@ -2889,8 +2889,8 @@ export function MultiTrackEditor({
             className="button button-ghost button-sm"
             onClick={() => { if (undoEdit()) flashHint("Undo"); }}
             disabled={pastRef.current.length === 0}
-            title="Undo the last edit (Ctrl+Z)"
-            aria-label="Undo last edit"
+            title={t("Undo the last edit (Ctrl+Z)")}
+            aria-label={t("Undo last edit")}
           >
             <ArrowCounterClockwise size={14} />
           </button>
@@ -2899,8 +2899,8 @@ export function MultiTrackEditor({
             className="button button-ghost button-sm"
             onClick={() => { if (redoEdit()) flashHint("Redo"); }}
             disabled={futureRef.current.length === 0}
-            title="Redo the last undone edit (Ctrl+Y)"
-            aria-label="Redo last edit"
+            title={t("Redo the last undone edit (Ctrl+Y)")}
+            aria-label={t("Redo last edit")}
           >
             <ArrowClockwise size={14} />
           </button>
@@ -2920,13 +2920,13 @@ export function MultiTrackEditor({
             type="search"
             value={insertQuery}
             onChange={(e) => setInsertQuery(e.target.value)}
-            placeholder="Search sounds…"
-            aria-label="Search sounds to insert"
+            placeholder={t("Search sounds…")}
+            aria-label={t("Search sounds to insert")}
           />
           <select
             value={insertId}
             onChange={(e) => setInsertId(e.target.value)}
-            aria-label="Sound to insert"
+            aria-label={t("Sound to insert")}
             disabled={insertItems.length === 0}
           >
             {insertItems.map((item) => (
@@ -2938,19 +2938,19 @@ export function MultiTrackEditor({
           <select
             value={insertKind}
             onChange={(e) => setInsertKind(e.target.value as "one_shot" | "bed" | "music")}
-            aria-label="Cue kind"
+            aria-label={t("Cue kind")}
             title="one-shot plays once, beds and music run to the scene end"
           >
-            <option value="one_shot">one-shot</option>
-            <option value="bed">bed</option>
-            <option value="music">music</option>
+            <option value="one_shot">{t("one-shot")}</option>
+            <option value="bed">{t("bed")}</option>
+            <option value="music">{t("music")}</option>
           </select>
           <button
             type="button"
             className="button button-ghost button-sm"
             onClick={() => void insertCueAtPlayhead()}
             disabled={!insertId || inserting}
-            title="Insert the selected sound at the playhead"
+            title={t("Insert the selected sound at the playhead")}
           >
             {inserting ? "…" : "At playhead"}
           </button>
@@ -2959,7 +2959,7 @@ export function MultiTrackEditor({
         <div ref={timelineRef} className="mt-rows">
           {/* ruler */}
           <div className="mt-row mt-ruler-row">
-            <div className="mt-track-head mt-ruler-head">time</div>
+            <div className="mt-track-head mt-ruler-head">{t("time")}</div>
             <canvas
               data-seek="ruler"
               className="mt-canvas"
@@ -2975,7 +2975,7 @@ export function MultiTrackEditor({
           {tracks.map(({ stem, take }) => {
             const divider = lastScene !== null && lastScene !== stem.scene ? (
               <div className="mt-scene-divider" key={`scene-${stem.scene}`}>
-                Scene {stem.scene}
+                {t("Scene")} {stem.scene}
               </div>
             ) : null;
             lastScene = stem.scene;
@@ -2997,16 +2997,16 @@ export function MultiTrackEditor({
                       {stem.speaker}
                     </span>
                     <span className="mt-track-sub">
-                      {cuts.length}/{stem.line_ids.length} cuts ·{" "}
-                      {take ? formatDuration(take.duration_s) : "no audio"}
-                      {stem.takes.length > 1 ? ` · ${stem.takes.length} takes` : ""}
+                      {cuts.length}/{stem.line_ids.length} {t("cuts")} ·{" "}
+                      {take ? formatDuration(take.duration_s) : t("no audio")}
+                      {stem.takes.length > 1 ? ` · ${stem.takes.length} ${t("takes")}` : ""}
                     </span>
                     <div className="mt-track-controls">
                       <button
                         type="button"
                         className={`button button-ghost button-sm mt-toggle${isMuted ? " active" : ""}`}
                         onClick={() => toggleMute(stem.id)}
-                        title={isMuted ? "Unmute track" : "Mute track"}
+                        title={isMuted ? t("Unmute track") : t("Mute track")}
                         aria-pressed={isMuted}
                       >
                         M
@@ -3015,7 +3015,7 @@ export function MultiTrackEditor({
                         type="button"
                         className={`button button-ghost button-sm mt-toggle${isSolo ? " active" : ""}`}
                         onClick={() => toggleSolo(stem.id)}
-                        title={isSolo ? "Unsolo track" : "Solo track"}
+                        title={isSolo ? t("Unsolo track") : t("Solo track")}
                         aria-pressed={isSolo}
                       >
                         S
@@ -3028,8 +3028,8 @@ export function MultiTrackEditor({
                         onChange={(e) =>
                           setVolumes((p) => ({ ...p, [stem.id]: Number(e.target.value) / 100 }))
                         }
-                        title="Track volume"
-                        aria-label={`${stem.speaker} volume`}
+                        title={t("Track volume")}
+                        aria-label={t("{name} volume", { name: stem.speaker })}
                         className="mt-volume"
                       />
                       <button
@@ -3037,16 +3037,16 @@ export function MultiTrackEditor({
                         className="button button-ghost button-sm"
                         disabled={saving[stem.id] || !dirty[stem.id] || invalidByStem[stem.id]}
                         onClick={() => void saveStem(stem)}
-                        title={dirty[stem.id] ? "Save this stem's cuts" : "No unsaved changes"}
+                        title={dirty[stem.id] ? t("Save this stem's cuts") : t("No unsaved changes")}
                       >
                         {dirty[stem.id] ? <span className="mt-dirty-dot" /> : null}
-                        {saving[stem.id] ? "Saving…" : "Save"}
+                        {saving[stem.id] ? t("Saving…") : t("Save")}
                       </button>
                     </div>
                   </div>
                   {take ? (
                     <canvas
-                      data-seek="track"
+                      data-seek={t("track")}
                       className="mt-canvas"
                       ref={(el) => {
                         if (el) canvasRefs.current.set(stem.id, el);
@@ -3060,7 +3060,7 @@ export function MultiTrackEditor({
                       onContextMenu={(e) => onTrackContextMenu(e, stem.id)}
                     />
                   ) : (
-                    <div className="mt-noaudio">Render this stem first.</div>
+                    <div className="mt-noaudio">{t("Render this stem first.")}</div>
                   )}
                 </div>
               </React.Fragment>
@@ -3075,10 +3075,10 @@ export function MultiTrackEditor({
                 <div className="mt-track-head">
                   {lane.id === "music" ? <MusicNotes size={14} /> : <SpeakerHigh size={14} />}
                   <span className="mt-track-sub">
-                    {lane.label} · {laneSpans.length} cue{laneSpans.length === 1 ? "" : "s"}
-                    {dirtyInLane ? " · unsaved" : ""}
+                    {t(lane.label)} · {laneSpans.length} {t(laneSpans.length === 1 ? "cue" : "cues")}
+                    {dirtyInLane ? t(" · unsaved") : ""}
                   </span>
-                  <span className="panel-sub">{lane.hint}</span>
+                  <span className="panel-sub">{t(lane.hint)}</span>
                 </div>
                 <canvas
                   data-seek={`cue-${lane.id}`}
@@ -3101,7 +3101,7 @@ export function MultiTrackEditor({
         {selected && selCut && selStem ? (
           <div className="mt-selection" id="clip-dock">
             <div className="mt-selection-head">
-              <span className="panel-sub">clip editor · double-click a clip to open</span>
+              <span className="panel-sub">{t("clip editor · double-click a clip to open")}</span>
               <button
                 type="button"
                 className="button button-ghost button-sm"
@@ -3109,8 +3109,8 @@ export function MultiTrackEditor({
                   setSelected(null);
                   setSelection(null);
                 }}
-                title="Close clip editor"
-                aria-label="Close clip editor"
+                title={t("Close clip editor")}
+                aria-label={t("Close clip editor")}
               >
                 ×
               </button>
@@ -3129,13 +3129,13 @@ export function MultiTrackEditor({
             </div>
             <div className="mt-selection-controls">
               <label>
-                <span>track</span>
+                <span>{t("track")}</span>
                 <select
                   value={selTake?.id ?? ""}
                   onChange={(e) => {
                     if (selCut) switchCutTake(selStem, selCut, e.target.value);
                   }}
-                  title="Which take this clip uses"
+                  title={t("Which take this clip uses")}
                 >
                   {selStem.takes.map((take, index) => (
                     <option key={take.id} value={take.id}>
@@ -3148,7 +3148,7 @@ export function MultiTrackEditor({
                 </select>
               </label>
               <label>
-                <span>start</span>
+                <span>{t("start")}</span>
                 <input
                   type="number"
                   step="0.01"
@@ -3163,7 +3163,7 @@ export function MultiTrackEditor({
                 />
               </label>
               <label>
-                <span>end</span>
+                <span>{t("end")}</span>
                 <input
                   type="number"
                   step="0.01"
@@ -3177,8 +3177,8 @@ export function MultiTrackEditor({
                   }}
                 />
               </label>
-              <label title="Per-region volume (-48..+12 dB)">
-                <span>volume</span>
+              <label title={t("Per-region volume (-48..+12 dB)")}>
+                <span>{t("volume")}</span>
                 <input
                   type="range"
                   min={-48}
@@ -3189,8 +3189,8 @@ export function MultiTrackEditor({
                 />
                 <span>{Math.round(selCut.gain_db ?? 0)} dB</span>
               </label>
-              <label title="Fade-in seconds">
-                <span>fade in</span>
+              <label title={t("Fade-in seconds")}>
+                <span>{t("fade in")}</span>
                 <input
                   type="number"
                   step="0.05"
@@ -3200,8 +3200,8 @@ export function MultiTrackEditor({
                   onChange={(e) => updateCutEffect(selStem.id, segIdOf(selCut), { fade_in_s: Number(e.target.value) || 0 })}
                 />
               </label>
-              <label title="Fade-out seconds">
-                <span>fade out</span>
+              <label title={t("Fade-out seconds")}>
+                <span>{t("fade out")}</span>
                 <input
                   type="number"
                   step="0.05"
@@ -3211,8 +3211,8 @@ export function MultiTrackEditor({
                   onChange={(e) => updateCutEffect(selStem.id, segIdOf(selCut), { fade_out_s: Number(e.target.value) || 0 })}
                 />
               </label>
-              <label title="Playback speed (0.5 slow – 2.0 fast)">
-                <span>speed</span>
+              <label title={t("Playback speed (0.5 slow – 2.0 fast)")}>
+                <span>{t("speed")}</span>
                 <input
                   type="range"
                   min={50}
@@ -3223,8 +3223,8 @@ export function MultiTrackEditor({
                 />
                 <span>{((selCut.speed ?? 1) * 100).toFixed(0)}%</span>
               </label>
-              <label title="Pitch shift (-1200..+1200 cents)">
-                <span>pitch</span>
+              <label title={t("Pitch shift (-1200..+1200 cents)")}>
+                <span>{t("pitch")}</span>
                 <input
                   type="range"
                   min={-1200}
@@ -3235,8 +3235,8 @@ export function MultiTrackEditor({
                 />
                 <span>{selCut.pitch_cents ?? 0}¢</span>
               </label>
-              <label title="Reverb wet amount (0 dry – 1 full wet)">
-                <span>reverb</span>
+              <label title={t("Reverb wet amount (0 dry – 1 full wet)")}>
+                <span>{t("reverb")}</span>
                 <input
                   type="range"
                   min={0}
@@ -3247,16 +3247,16 @@ export function MultiTrackEditor({
                 />
                 <span>{Math.round((selCut.reverb_mix ?? 0) * 100)}%</span>
               </label>
-              <label title="Remove room reverb (spectral subtraction)">
-                <span>dereverb</span>
+              <label title={t("Remove room reverb (spectral subtraction)")}>
+                <span>{t("dereverb")}</span>
                 <input
                   type="checkbox"
                   checked={Boolean(selCut.dereverb)}
                   onChange={(e) => updateCutEffect(selStem.id, segIdOf(selCut), { dereverb: e.target.checked })}
                 />
               </label>
-              <label title="Clip enabled — 0 toggles (disabled clips are dim and silent)">
-                <span>enabled</span>
+              <label title={t("Clip enabled — 0 toggles (disabled clips are dim and silent)")}>
+                <span>{t("enabled")}</span>
                 <input
                   type="checkbox"
                   checked={selCut.enabled !== false}
@@ -3268,10 +3268,10 @@ export function MultiTrackEditor({
                 className="button button-ghost button-sm"
                 onClick={() => void playRegion(selStem.id, segIdOf(selCut))}
               >
-                {auditioning ? "Stop" : "Play"}
+                {auditioning ? t("Stop") : t("Play")}
               </button>
               {invalidByStem[selStem.id] ? (
-                <span className="render-warn">Fix cut ranges before saving.</span>
+                <span className="render-warn">{t("Fix cut ranges before saving.")}</span>
               ) : null}
             </div>
           </div>
@@ -3283,12 +3283,12 @@ export function MultiTrackEditor({
               <span className="mt-selection-text" title={selCue.sfx_id}>
                 {selCue.sfx_id}
                 {selCueSpan ? ` · ${selCueSpan.start.toFixed(1)}–${selCueSpan.end.toFixed(1)}s` : ""}
-                {cueDirty[selCue.id] ? " · unsaved" : ""}
+                {cueDirty[selCue.id] ? t(" · unsaved") : ""}
               </span>
             </div>
             <div className="mt-selection-controls">
               <label>
-                <span>anchor</span>
+                <span>{t("anchor")}</span>
                 <select
                   value={selCue.anchor_line_id ?? ""}
                   onChange={(e) => {
@@ -3302,9 +3302,9 @@ export function MultiTrackEditor({
                         : { anchor_line_id: value, position_s: null, end_s: null },
                     );
                   }}
-                  title="A line anchor ties the cue to that line's slot; 'on the timeline' lets it sit anywhere"
+                  title={t("A line anchor ties the cue to that line's slot; 'on the timeline' lets it sit anywhere")}
                 >
-                  <option value="">on the timeline</option>
+                  <option value="">{t("on the timeline")}</option>
                   {allLines.map((line) => (
                     <option key={line.id} value={line.id}>
                       {line.id} · {line.speaker}
@@ -3315,7 +3315,7 @@ export function MultiTrackEditor({
               {selCue.position_s != null ? (
                 <>
                   <label>
-                    <span>start</span>
+                    <span>{t("start")}</span>
                     <input
                       type="number"
                       step="0.01"
@@ -3326,31 +3326,31 @@ export function MultiTrackEditor({
                           position_s: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
-                      title="Global timeline position in seconds (drag the clip or edit here)"
+                      title={t("Global timeline position in seconds (drag the clip or edit here)")}
                     />
                   </label>
                   {selCue.kind !== "one_shot" ? (
                     <label>
-                      <span>end</span>
+                      <span>{t("end")}</span>
                       <input
                         type="number"
                         step="0.01"
                         min="0"
-                        placeholder="auto"
+                        placeholder={t("auto")}
                         value={selCue.end_s == null ? "" : Number(selCue.end_s.toFixed(2))}
                         onChange={(e) =>
                           updateCueLocal(selCue.id, {
                             end_s: e.target.value === "" ? null : Math.max(0.05, Number(e.target.value) || 0),
                           })
                         }
-                        title="Leave empty to run to the end of the play"
+                        title={t("Leave empty to run to the end of the play")}
                       />
                     </label>
                   ) : null}
                 </>
               ) : (
                 <label>
-                  <span>offset</span>
+                  <span>{t("offset")}</span>
                   <input
                     type="number"
                     step="0.01"
@@ -3358,12 +3358,12 @@ export function MultiTrackEditor({
                     onChange={(e) =>
                       updateCueLocal(selCue.id, { offset_s: Number(e.target.value) || 0 })
                     }
-                    title="Seconds after the anchor line starts (drag the clip or edit here)"
+                    title={t("Seconds after the anchor line starts (drag the clip or edit here)")}
                   />
                 </label>
               )}
               <label>
-                <span>gain</span>
+                <span>{t("gain")}</span>
                 <input
                   type="range"
                   min={-48}
@@ -3372,34 +3372,34 @@ export function MultiTrackEditor({
                   value={Math.round(selCue.gain_db)}
                   onChange={(e) => updateCueLocal(selCue.id, { gain_db: Number(e.target.value) })}
                   title={`${selCue.gain_db} dB`}
-                  aria-label={`${selCue.name} gain`}
+                  aria-label={t("{name} gain", { name: selCue.name })}
                 />
                 <span>{Math.round(selCue.gain_db)} dB</span>
               </label>
               <label>
-                <span>kind</span>
+                <span>{t("kind")}</span>
                 <select
                   value={selCue.kind}
                   onChange={(e) =>
                     updateCueLocal(selCue.id, { kind: e.target.value as Cue["kind"] })
                   }
-                  title="beds and music run until their end, one-shots play once"
+                  title={t("beds and music run until their end, one-shots play once")}
                 >
-                  <option value="one_shot">one-shot</option>
-                  <option value="bed">bed</option>
-                  <option value="music">music</option>
+                  <option value="one_shot">{t("one-shot")}</option>
+                  <option value="bed">{t("bed")}</option>
+                  <option value="music">{t("music")}</option>
                 </select>
               </label>
-              <label title="Repeat the source until the scene ends">
-                <span>loop</span>
+              <label title={t("Repeat the source until the scene ends")}>
+                <span>{t("loop")}</span>
                 <input
                   type="checkbox"
                   checked={selCue.loop}
                   onChange={(e) => updateCueLocal(selCue.id, { loop: e.target.checked })}
                 />
               </label>
-              <label title="Duck under dialogue">
-                <span>duck</span>
+              <label title={t("Duck under dialogue")}>
+                <span>{t("duck")}</span>
                 <input
                   type="checkbox"
                   checked={selCue.duck}
@@ -3410,30 +3410,30 @@ export function MultiTrackEditor({
                 type="button"
                 className="button button-ghost button-sm"
                 onClick={() => void auditionCue(selCue.id)}
-                title="Play this cue alone"
+                title={t("Play this cue alone")}
               >
-                Play
+                {t("Play")}
               </button>
               <button
                 type="button"
                 className="button button-ghost button-sm"
                 onClick={() => void deleteSelectedCue()}
-                title={confirmDeleteCueId === selCue.id ? "Click again to confirm" : "Delete this cue"}
+                title={confirmDeleteCueId === selCue.id ? t("Click again to confirm") : t("Delete this cue")}
               >
                 <Trash size={14} />
-                {confirmDeleteCueId === selCue.id ? "Confirm" : "Delete"}
+                {confirmDeleteCueId === selCue.id ? t("Confirm") : t("Delete")}
               </button>
-              {selCueMissing ? <span className="render-warn">SFX file missing.</span> : null}
+              {selCueMissing ? <span className="render-warn">{t("SFX file missing.")}</span> : null}
             </div>
           </div>
         ) : selection ? (
           <div className="mt-selection">
             <div className="mt-selection-head">
-              <strong>Marked range</strong>
+              <strong>{t("Marked range")}</strong>
               <span className="mt-selection-text">
                 {stemById.get(selection.stemId)?.speaker ?? selection.stemId} ·{" "}
                 {selection.start.toFixed(2)}–{selection.end.toFixed(2)}s
-                ({Math.max(0, selection.end - selection.start).toFixed(2)}s on the timeline)
+                ({Math.max(0, selection.end - selection.start).toFixed(2)}s {t("on the timeline")})
               </span>
             </div>
             <div className="mt-selection-controls">
@@ -3441,10 +3441,10 @@ export function MultiTrackEditor({
                 type="button"
                 className="button button-primary button-sm"
                 onClick={() => void cutOutRange()}
-                title="Cut this range out and ripple the rest left (Ctrl+E or Delete)"
+                title={t("Cut this range out and ripple the rest left (Ctrl+E or Delete)")}
               >
                 <Scissors size={14} />
-                Cut range
+                {t("Cut range")}
               </button>
               <button
                 type="button"
@@ -3453,21 +3453,16 @@ export function MultiTrackEditor({
                   setSelection(null);
                   selectionRef.current = null;
                 }}
-                title="Clear the mark (Escape)"
+                title={t("Clear the mark (Escape)")}
               >
-                Clear
+                {t("Clear")}
               </button>
-              <span className="panel-sub">Save all writes the cut segments.</span>
+              <span className="panel-sub">{t("Save all writes the cut segments.")}</span>
             </div>
           </div>
         ) : (
           <p className="panel-note mt-hint">
-            Click a clip to select it (↑/↓ cycles clips), drag its body to move
-            it, edges to trim, Alt/Ctrl-drag to slip, double-click to edit. With
-            no clip selected, drag on the timeline for a free range — Ctrl+E
-            deletes it and ripples the rest left. Drag a music or bed clip to
-            place it anywhere on the timeline; drag a one-shot to nudge it around
-            its line. Click empty space to seek.
+            {t("Click a clip to select it (↑/↓ cycles clips), drag its body to move it, edges to trim, Alt/Ctrl-drag to slip, double-click to edit. With no clip selected, drag on the timeline for a free range — Ctrl+E deletes it and ripples the rest left. Drag a music or bed clip to place it anywhere on the timeline; drag a one-shot to nudge it around its line. Click empty space to seek.")}
           </p>
         )}
       </div>
@@ -3485,17 +3480,17 @@ export function MultiTrackEditor({
             className="mt-ctx-menu"
             style={{ left: contextMenu.x, top: contextMenu.y }}
             role="menu"
-            aria-label="Clip actions"
+            aria-label={t("Clip actions")}
           >
-            <button type="button" onClick={() => { duplicateSelected(); setContextMenu(null); }}>Duplicate</button>
-            <button type="button" onClick={() => { copySelected(); setContextMenu(null); }}>Copy</button>
-            <button type="button" onClick={() => { pasteClipboard(); setContextMenu(null); }}>Paste here</button>
-            <button type="button" onClick={() => { toggleSelectedEnabled(); setContextMenu(null); }}>Disable / enable</button>
-            <button type="button" onClick={() => { toggleFadeSelected(); setContextMenu(null); }}>Toggle fade</button>
+            <button type="button" onClick={() => { duplicateSelected(); setContextMenu(null); }}>{t("Duplicate")}</button>
+            <button type="button" onClick={() => { copySelected(); setContextMenu(null); }}>{t("Copy")}</button>
+            <button type="button" onClick={() => { pasteClipboard(); setContextMenu(null); }}>{t("Paste here")}</button>
+            <button type="button" onClick={() => { toggleSelectedEnabled(); setContextMenu(null); }}>{t("Disable / enable")}</button>
+            <button type="button" onClick={() => { toggleFadeSelected(); setContextMenu(null); }}>{t("Toggle fade")}</button>
             {selection ? (
-              <button type="button" onClick={() => { cutOutRange(); setContextMenu(null); }}>Cut marked range</button>
+              <button type="button" onClick={() => { cutOutRange(); setContextMenu(null); }}>{t("Cut marked range")}</button>
             ) : null}
-            <button type="button" onClick={() => { deleteSelectedClip(); setContextMenu(null); }}>Delete</button>
+            <button type="button" onClick={() => { deleteSelectedClip(); setContextMenu(null); }}>{t("Delete")}</button>
           </div>
         </div>
       ) : null}
