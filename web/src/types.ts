@@ -1,4 +1,4 @@
-export type Language = "en" | "de";
+export type Language = "en" | "de" | "zh";
 export type EngineName =
   | "breeze"
   | "breeze-de"

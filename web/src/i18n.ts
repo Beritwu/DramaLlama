@@ -35,6 +35,7 @@ const zh: Record<string, string> = {
   // ---- ProjectsPage ----
   "Drama Llama mascot": "Drama Llama 吉祥物",
   Deutsch: "德语",
+  Chinese: "中文",
   English: "英语",
   coverage: "覆盖率",
   "Your dramas": "你的广播剧",
