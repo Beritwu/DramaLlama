@@ -24,3 +24,12 @@ suno-bridge/node_modules/
 # OS / editor
 .DS_Store
 *.swp
+
+# Dev artifacts: probes, verification screenshots, alignment dumps.
+probe-*.py
+shot-*.png
+seg-dump.json
+*-proj.txt
+/e.json
+/e2.json
+*.tsbuildinfo

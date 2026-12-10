@@ -118,14 +118,15 @@ class FishEngine(BaseEngine):
 
     def _speech(self, client: httpx.Client, payload: dict) -> bytes:
         """POST /audio/speech with retries: the bridge restarts and drops
-        connections for up to a minute, so wait it out instead of failing."""
+        connections for up to a couple of minutes, so wait it out instead of
+        failing the render."""
         last: Exception | None = None
-        for _ in range(5):
+        for _ in range(10):
             try:
                 response = client.post("audio/speech", json=payload)
             except (httpx.ConnectError, httpx.TransportError) as exc:
                 last = exc
-                time.sleep(6.0)
+                time.sleep(10.0)
                 continue
             if response.status_code != 200:
                 raise EngineNotAvailable(
