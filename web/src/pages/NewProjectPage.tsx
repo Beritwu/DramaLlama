@@ -160,6 +160,15 @@ export function NewProjectPage() {
                 <MicrophoneStage size={14} />
                 {t("Deutsch")}
               </button>
+              <button
+                type="button"
+                className={`segment${language === "zh" ? " active" : ""}`}
+                onClick={() => changeLanguage("zh")}
+                aria-pressed={language === "zh"}
+              >
+                <MicrophoneStage size={14} />
+                {t("Chinese")}
+              </button>
             </div>
           </div>
 

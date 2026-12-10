@@ -31,7 +31,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
           </div>
         </div>
         <span className={`badge ${project.language === "de" ? "badge-violet" : "badge-accent"}`}>
-          {project.language === "de" ? t("Deutsch") : t("English")}
+          {project.language === "de" ? t("Deutsch") : project.language === "zh" ? t("Chinese") : t("English")}
         </span>
       </div>
 

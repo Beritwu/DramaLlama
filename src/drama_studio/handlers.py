@@ -103,7 +103,11 @@ def fake_render_stem(job: Job, ctx: JobContext) -> dict[str, Any]:
 def _engine_name(project: Project) -> str:
     if project.default_engine:
         return project.default_engine
-    return "breeze" if project.language == "en" else "chatterbox"
+    if project.language == "en":
+        return "breeze"
+    if project.language == "de":
+        return "chatterbox"
+    return "fish"
 
 
 def _load_project(project_id: str) -> Project:
@@ -285,6 +289,23 @@ def _alignment_fresh_for_take(
         # alignment is stale, so preserve it as before.
         return True
     return alignment.created_at >= mtime
+
+
+def _fish_segments(stem: Stem, lines: list[Line]) -> list[RenderSegment]:
+    """Group a stem's lines by their raw parser direction for Fish Audio tags."""
+    groups: list[tuple[str | None, list[Line]]] = []
+    for line in lines:
+        if not line.text.strip():
+            continue
+        direction = line.direction.strip() or None
+        if groups and groups[-1][0] == direction:
+            groups[-1][1].append(line)
+        else:
+            groups.append((direction, [line]))
+    return [
+        RenderSegment(text=join_line_texts(group), instruction=direction)
+        for direction, group in groups
+    ]
 
 
 def _cosyvoice_segments(
@@ -696,6 +717,10 @@ def render_stem(job: Job, ctx: JobContext) -> dict[str, Any]:
     if engine_name == "cosyvoice":
         # Before the GPU gate: the local model must be done and unloaded first.
         segments, notes = _cosyvoice_segments(project, stem, ctx)
+    elif engine_name == "fish":
+        # Fish Audio steers per piece with inline direction tags, so use the
+        # parser's raw directions directly — no LLM labelling round-trip.
+        segments = _fish_segments(stem, lines)
 
     request = StemRenderRequest(
         segments=segments,

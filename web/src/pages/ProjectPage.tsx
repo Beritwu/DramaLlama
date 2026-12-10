@@ -1109,7 +1109,8 @@ function RenderBoard({
                     (selectedEngine === "breeze" ||
                       selectedEngine === "breeze-de" ||
                       selectedEngine === "chatterbox" ||
-                      selectedEngine === "cosyvoice") &&
+                      selectedEngine === "cosyvoice" ||
+                      selectedEngine === "fish") &&
                     Boolean(character) &&
                     (Boolean(character?.ref_file) || refVoices.length > 0);
                   const job = jobs[stem.id];
@@ -2912,7 +2913,7 @@ export function ProjectPage() {
             <span
               className={`badge ${project.language === "de" ? "badge-violet" : "badge-accent"}`}
             >
-              {project.language === "de" ? t("Deutsch") : t("English")}
+              {project.language === "de" ? t("Deutsch") : project.language === "zh" ? t("Chinese") : t("English")}
             </span>
             <label
               className="engine-picker"

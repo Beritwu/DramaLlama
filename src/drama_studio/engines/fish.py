@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import re
+import time
 from pathlib import Path
 
 import httpx
@@ -103,16 +104,35 @@ class FishEngine(BaseEngine):
             return name
         sample = Path(request.ref_audio_path).read_bytes()
         response = client.post(
-             "audio/voices",
+            "audio/voices",
             data={
                 "name": name,
                 "consent": "true",
                 "ref_text": request.ref_text or "",
+                "speaker_description": request.instruction or "",
             },
             files={"audio_sample": ("reference.wav", sample, "audio/wav")},
         )
         response.raise_for_status()
         return name
+
+    def _speech(self, client: httpx.Client, payload: dict) -> bytes:
+        """POST /audio/speech with retries: the bridge restarts and drops
+        connections for up to a minute, so wait it out instead of failing."""
+        last: Exception | None = None
+        for _ in range(5):
+            try:
+                response = client.post("audio/speech", json=payload)
+            except (httpx.ConnectError, httpx.TransportError) as exc:
+                last = exc
+                time.sleep(6.0)
+                continue
+            if response.status_code != 200:
+                raise EngineNotAvailable(
+                    f"Fish Audio speech failed: {response.text[:300]}"
+                )
+            return response.content
+        raise EngineNotAvailable(f"Fish Audio speech failed: {last}")
 
     def render_stem(
         self,
@@ -124,11 +144,13 @@ class FishEngine(BaseEngine):
         self.load()
         output_dir = Path(request.output_dir)
         take_dir = output_dir / "audio" / "takes"
-        text = (
-            "\n".join(segment.text for segment in request.segments)
-            if request.segments
-            else request.text
-        )
+        # One speech call per delivery piece; Drama 3 reads bracketed
+        # directions as performance tags. Flat stems stay a single piece.
+        pieces: list[tuple[str, str | None]] = [
+            (segment.text, segment.instruction)
+            for segment in request.segments
+            if segment.text.strip()
+        ] or [(request.text, None)]
         takes: list[Take] = []
         with self._client(600.0) as client:
             voice = self._voice_name(client, request)
@@ -140,23 +162,36 @@ class FishEngine(BaseEngine):
                         index / max(1, request.candidates),
                         f"fish take {index + 1}/{request.candidates} ({voice})",
                     )
-                response = client.post(
-                    "audio/speech",
-                    json={
-                        "model": self._settings().model,
-                        "input": text,
-                        "voice": voice,
-                        "response_format": "wav",
-                    },
-                )
-                if response.status_code != 200:
-                    raise EngineNotAvailable(
-                        f"Fish Audio speech failed: {response.text[:300]}"
+                chunks: list[np.ndarray] = []
+                sample_rate = self.info.sample_rate
+                text = request.text
+                for piece_index, (piece_text, direction) in enumerate(pieces):
+                    if cancelled and cancelled():
+                        raise RuntimeError("cancelled")
+                    if progress:
+                        progress(
+                            (piece_index + 1)
+                            / (len(pieces) * max(1, request.candidates)),
+                            f"fish piece {piece_index + 1}/{len(pieces)}",
+                        )
+                    text = f"[{direction}]\n{piece_text}" if direction else piece_text
+                    content = self._speech(
+                        client,
+                        {
+                            "model": self._settings().model,
+                            "input": text,
+                            "voice": voice,
+                            "response_format": "wav",
+                        },
                     )
-                samples, sample_rate = sf.read(
-                    io.BytesIO(response.content), dtype="float32", always_2d=True
-                )
-                mono = samples.mean(axis=1)
+                    samples, piece_rate = sf.read(
+                        io.BytesIO(content), dtype="float32", always_2d=True
+                    )
+                    sample_rate = piece_rate
+                    chunks.append(samples.mean(axis=1))
+                    if piece_index + 1 < len(pieces):
+                        chunks.append(np.zeros(int(0.12 * sample_rate), np.float32))
+                mono = np.concatenate(chunks) if chunks else np.zeros(0, np.float32)
                 filename = (
                     f"{_slug(request.stem_id)}_{request.seed}_{index}"
                     f"_{sha256_text(text)[:8]}.wav"

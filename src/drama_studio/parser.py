@@ -14,7 +14,8 @@ from .models import (
 )
 
 SCENE_RE = re.compile(
-    r"^(?:#{1,6}\s*)?(?:(?:SCENE|SZENE|ACT|AKT)\s+\d+\b|(?:INT|EXT)(?:\.|/EXT\.?)?\b)",
+    r"^(?:#{1,6}\s*)?(?:(?:SCENE|SZENE|ACT|AKT)\s+\d+\b|(?:INT|EXT)(?:\.|/EXT\.?)?\b"
+    r"|第\s*[0-9一二三四五六七八九十百零两]+\s*[场幕]|场景\s*\d+)",
     re.IGNORECASE,
 )
 TITLE_RE = re.compile(r"^#\s+(.+)$")
@@ -26,7 +27,7 @@ SPEAKER_COLON_RE = re.compile(
     r"(?:\*?\s*\((?P<direction>[^)]*)\)\s*\*?)?\s*:\s*(?P<text>.*)$"
 )
 SPEAKER_BARE_RE = re.compile(
-    r"^(?P<name>[A-ZÄÖÜ][A-ZÄÖÜ0-9 .'\-]{0,30}?)\s*"
+    r"^(?P<name>[A-ZÄÖÜ\u4e00-\u9fff][A-ZÄÖÜ0-9 .'\-\u4e00-\u9fff]{0,30}?)\s*"
     r"(?:\*?\s*\((?P<direction>[^)]*)\)\s*\*?)?\s*$"
 )
 PARENTHETICAL_RE = re.compile(r"^\((?P<text>[^)]*)\)$")
@@ -157,6 +158,11 @@ def _split_sentences(text: str) -> str:
     return "\n".join(part for part in merged if part)
 
 
+def _has_cjk(name: str) -> bool:
+    """CJK scripts have no case; treat them like upper-case speaker names."""
+    return any("\u4e00" <= ch <= "\u9fff" for ch in name)
+
+
 def _looks_like_metadata(line: str) -> bool:
     text = line.strip()
     return (
@@ -197,7 +203,7 @@ def _match_speaker(
         if match:
             name = match.group("name").strip()
             normalized = normalize_speaker(name)
-            if name.isupper() and len(name) <= 31:
+            if (name.isupper() or _has_cjk(name)) and len(name) <= 31:
                 return normalized, (match.group("direction") or "").strip(), ""
 
     return None, "", ""

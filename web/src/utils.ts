@@ -25,7 +25,9 @@ export function freshSeed(): number {
 
 /** Default engine when a project has no explicit `default_engine`. */
 export function autoEngine(language: Language): EngineName {
-  return language === "de" ? "chatterbox" : "breeze";
+  if (language === "de") return "chatterbox";
+  if (language === "zh") return "fish";
+  return "breeze";
 }
 
 const SPEAKER_COLORS = [
