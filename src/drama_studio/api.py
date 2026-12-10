@@ -12,7 +12,7 @@ from typing import Any, Literal
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -38,6 +38,7 @@ def _engine_available(name: str) -> bool:
     except Exception:
         return False
 from .cuts import suno_take_needing_extraction
+from .i18n import translate_json
 from .jobs import JobQueue, enqueue_vocal_extraction
 from .llm import (
     LLMClient,
@@ -387,8 +388,41 @@ def create_app(
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
         allow_credentials=False,
         allow_methods=["*"],
-        allow_headers=["*"],
+        allow_headers=["*", "X-DL-Language"],
     )
+
+    @app.middleware("http")
+    async def localize_responses(request: Request, call_next):
+        # ponytail: translate JSON `detail`/`message`/`error` fields per request
+        # language instead of touching every raise site. SSE progress messages
+        # stay English; translate inside events if that ever matters.
+        response = await call_next(request)
+        lang = request.headers.get("x-dl-language", "en")
+        if lang != "zh":
+            return response
+        if "application/json" not in response.headers.get("content-type", ""):
+            return response
+        body = b"".join([chunk async for chunk in response.body_iterator])
+        headers = {
+            key: value
+            for key, value in response.headers.items()
+            if key.lower() != "content-length"
+        }
+        try:
+            data = json.loads(body)
+        except (ValueError, UnicodeDecodeError):
+            return Response(
+                content=body,
+                status_code=response.status_code,
+                headers=headers,
+                media_type="application/json",
+            )
+        return Response(
+            content=json.dumps(translate_json(data, lang), ensure_ascii=False).encode("utf-8"),
+            status_code=response.status_code,
+            headers=headers,
+            media_type="application/json",
+        )
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:

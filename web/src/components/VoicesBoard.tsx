@@ -1,6 +1,7 @@
 import type { Job, Project } from "../types";
 import { initials, speakerStyle } from "../utils";
 import { VoiceStudio } from "./VoiceStudio";
+import { t } from "../i18n";
 
 export function VoicesBoard({
   project,
@@ -50,15 +51,15 @@ export function VoicesBoard({
       <aside className="panel voices-cast">
         <div className="panel-head">
           <div>
-            <h2 className="panel-title">Cast</h2>
+            <h2 className="panel-title">{t("Cast")}</h2>
             <p className="panel-sub">
-              {characters.length} character{characters.length === 1 ? "" : "s"}
+              {t("{n} characters", { n: characters.length })}
             </p>
           </div>
         </div>
         <div className="voices-cast-list">
           {characters.length === 0 ? (
-            <p className="cast-desc">Parse a script to meet the cast.</p>
+            <p className="cast-desc">{t("Parse a script to meet the cast.")}</p>
           ) : (
             characters.map((character) => {
               const count = lines.filter(
@@ -79,8 +80,10 @@ export function VoicesBoard({
                   <span className="voices-cast-main">
                     <strong>{character.name}</strong>
                     <small>
-                      {count} line{count === 1 ? "" : "s"} ·{" "}
-                      {voiceCount} voice{voiceCount === 1 ? "" : "s"}
+                      {t("{lines} lines · {voices} voices", {
+                        lines: count,
+                        voices: voiceCount,
+                      })}
                     </small>
                   </span>
                 </button>
@@ -106,7 +109,7 @@ export function VoicesBoard({
         ) : (
           <section className="panel voice-page-panel">
             <div className="voice-empty">
-              <p>No characters yet. Parse a script first.</p>
+              <p>{t("No characters yet. Parse a script first.")}</p>
             </div>
           </section>
         )}

@@ -1,0 +1,1 @@
+[{"en":"Settings file beats environment per key; unset keys still follow DRAMA_LLAMA_LLM_URL / DRAMA_LLAMA_LLM / DRAMA_LLAMA_LLM_API_KEY, and the plan follows DRAMA_LLAMA_SUNO_PLAN.","zh":"每个键以设置文件优先于环境变量；未设置的键仍跟随 DRAMA_LLAMA_LLM_URL / DRAMA_LLAMA_LLM / DRAMA_LLAMA_LLM_API_KEY，Suno 套餐跟随 DRAMA_LLAMA_SUNO_PLAN。"}]

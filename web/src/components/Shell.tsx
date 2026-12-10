@@ -4,6 +4,7 @@ import { FolderOpen, GearSix } from "@phosphor-icons/react";
 import { api } from "../api";
 import type { EngineInfo } from "../types";
 import { engineLabel } from "../utils";
+import { getLang, setLang, t } from "../i18n";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [engines, setEngines] = useState<EngineInfo[]>([]);
@@ -31,17 +32,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">
       <header className="topbar">
-        <NavLink to="/" className="brand" aria-label="Drama Llama home">
+        <NavLink to="/" className="brand" aria-label={t("Drama Llama home")}>
           <span className="brand-mark">
             <img src="/llogo.png" alt="" width={38} height={38} />
           </span>
           <span className="brand-text">
             <strong>Drama Llama</strong>
-            <span>the audio drama lab</span>
+            <span>{t("the audio drama lab")}</span>
           </span>
         </NavLink>
 
-        <nav className="topbar-nav" aria-label="Primary">
+        <nav className="topbar-nav" aria-label={t("Primary")}>
           <NavLink
             to="/"
             end
@@ -50,7 +51,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             }
           >
             <FolderOpen size={15} />
-            Projects
+            {t("Projects")}
           </NavLink>
           <NavLink
             to="/settings"
@@ -59,19 +60,28 @@ export function Shell({ children }: { children: React.ReactNode }) {
             }
           >
             <GearSix size={15} />
-            Settings
+            {t("Settings")}
           </NavLink>
         </nav>
 
         <div className="topbar-right">
-          <div className="engine-status" role="status" aria-label="TTS engine connection status">
+          <button
+            type="button"
+            className="lang-toggle"
+            onClick={() => setLang(getLang() === "zh" ? "en" : "zh")}
+            aria-label={getLang() === "zh" ? t("Switch to English") : t("切换到中文")}
+            title={getLang() === "zh" ? t("Switch to English") : t("切换到中文")}
+          >
+            {getLang() === "zh" ? "EN" : "中文"}
+          </button>
+          <div className="engine-status" role="status" aria-label={t("TTS engine connection status")}>
             {engines
               .filter((engine) => engine.name !== "fake")
               .map((engine) => (
               <span
                 key={engine.name}
                 className={`engine-status-item ${engine.available ? "ok" : "bad"}`}
-                title={`${engineLabel(engine.name)}: ${engine.available ? "connected" : "not connected"}`}
+                title={`${engineLabel(engine.name)}: ${engine.available ? t("connected") : t("not connected")}`}
               >
                 <span className="status-dot" />
                 {engineLabel(engine.name)}
@@ -84,8 +94,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main>{children}</main>
 
       <footer className="footer">
-        <span>Breeze · Chatterbox · CosyVoice · Suno · Whisper alignment</span>
-        <span>Research / non-commercial weights</span>
+        <span>{t("Breeze · Chatterbox · CosyVoice · Suno · Whisper alignment")}</span>
+        <span>{t("Research / non-commercial weights")}</span>
       </footer>
     </div>
   );

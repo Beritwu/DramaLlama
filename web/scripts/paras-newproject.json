@@ -1,0 +1,22 @@
+[
+  {
+    "en": "Scene headings, speaker labels, parentheticals and stage directions become structured lines. The raw text is never rewritten.",
+    "zh": "场景标题、说话人标签、括号插入语和舞台指示都会变成结构化的台词行。原文永远不会被改写。"
+  },
+  {
+    "en": "Lines are grouped by scene and speaker. Each character gets one continuous performance per scene, not a fresh voice per line.",
+    "zh": "台词按场景和说话人分组。每个角色每场戏得到一段连贯的表演，而不是每句换一次声音。"
+  },
+  {
+    "en": "The chosen engine renders the stem. Whisper finds every word on CPU, then the stem is cut back into individual line clips.",
+    "zh": "所选引擎渲染音轨。Whisper 在 CPU 上定位每个词，然后音轨被切回逐句的剪辑片段。"
+  },
+  {
+    "en": "Search the local SFX library, place beds and one-shots, then duck, EQ and master to podcast or broadcast loudness.",
+    "zh": "搜索本地音效库，放置铺底和单次音效，然后闪避、EQ 并母带化到播客或广播响度。"
+  },
+  {
+    "en": "The engine is a project default, not a language: Breeze designs reference voices for English, Breeze-DE for German, Chatterbox and CosyVoice clone a sample in either language (new German projects start on CosyVoice when it is installed), Suno renders dialogue through BetterSuno with preset or persona voices. All share the same stem and alignment pipeline, and each stem can override it.",
+    "zh": "引擎是项目默认值，不是语言绑定：Breeze 为英语设计参考音色，Breeze-DE 对应德语，Chatterbox 和 CosyVoice 可克隆任一样本语言的语音（装了 CosyVoice 时，新德语项目默认用它），Suno 经 BetterSuno 用预设或 persona 音色渲染台词。它们共用同一套音轨与对齐管线，每条音轨都可以单独覆盖。"
+  }
+]

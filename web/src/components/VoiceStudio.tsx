@@ -15,6 +15,7 @@ import type {
   RefVoice,
 } from "../types";
 import { formatDuration } from "../utils";
+import { t } from "../i18n";
 
 const SOURCE_LABELS: Record<RefVoice["source"], string> = {
   unknown: "Legacy",
@@ -36,9 +37,9 @@ function voiceMeta(entry: RefVoice): string {
     entry.transcript_source !== "edited" &&
     entry.transcript_confidence != null
   ) {
-    parts.push(`${Math.round(entry.transcript_confidence * 100)}% confidence`);
+    parts.push(t("{p}% confidence", { p: Math.round(entry.transcript_confidence * 100) }));
   } else if (entry.transcript_source === "edited") {
-    parts.push("transcript edited");
+    parts.push(t("transcript edited"));
   }
   if (entry.created_at) {
     const created = new Date(entry.created_at);
@@ -56,7 +57,7 @@ function sourceBadge(source: RefVoice["source"]) {
       : source === "designed"
         ? "badge badge-violet"
         : "badge";
-  return <span className={className}>{SOURCE_LABELS[source]}</span>;
+  return <span className={className}>{t(SOURCE_LABELS[source])}</span>;
 }
 
 function projectEngine(project: Project): EngineName {
@@ -74,14 +75,14 @@ function readAudioDuration(file: File): Promise<number> {
       const duration = audio.duration;
       URL.revokeObjectURL(url);
       if (!Number.isFinite(duration)) {
-        reject(new Error("Could not read the audio duration"));
+        reject(new Error(t("Could not read the audio duration")));
       } else {
         resolve(duration);
       }
     };
     audio.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("This file could not be decoded as audio"));
+      reject(new Error(t("This file could not be decoded as audio")));
     };
     audio.src = url;
   });
@@ -124,7 +125,7 @@ function ReferenceEditor({
 
   async function save() {
     if (!text.trim()) {
-      setError("The transcript must not be blank.");
+      setError(t("The transcript must not be blank."));
       return;
     }
     setSaving(true);
@@ -136,7 +137,7 @@ function ReferenceEditor({
         make_default: makeDefault || undefined,
       });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not save the voice");
+      setError(reason instanceof Error ? reason.message : t("Could not save the voice"));
     } finally {
       setSaving(false);
     }
@@ -146,23 +147,23 @@ function ReferenceEditor({
     <div className="voice-editor">
       <div className="voice-editor-head">
         <div>
-          <h3>Edit voice</h3>
+          <h3>{t("Edit voice")}</h3>
           <p className="panel-note">
-            The transcript must match the audio word-for-word. Do not paraphrase.
+            {t("The transcript must match the audio word-for-word. Do not paraphrase.")}
           </p>
         </div>
         <button type="button" className="text-button" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
       <audio
         controls
         preload="metadata"
         src={api.fileUrl(projectId, entry.file)}
-        aria-label={`Preview ${entry.name}`}
+        aria-label={t("Preview {name}", { name: entry.name })}
       />
       <label className="voice-field">
-        <span>Name</span>
+        <span>{t("Name")}</span>
         <input
           className="input"
           value={name}
@@ -170,7 +171,7 @@ function ReferenceEditor({
         />
       </label>
       <label className="voice-field">
-        <span>Transcript</span>
+        <span>{t("Transcript")}</span>
         <textarea
           className="input voice-transcript"
           value={text}
@@ -184,7 +185,7 @@ function ReferenceEditor({
           checked={makeDefault}
           onChange={(event) => setMakeDefault(event.target.checked)}
         />
-        Use as this character&apos;s default voice
+        {t("Use as this character's default voice")}
       </label>
       {entry.warnings?.length ? <Warnings warnings={entry.warnings} /> : null}
       {error ? (
@@ -200,7 +201,7 @@ function ReferenceEditor({
           disabled={saving}
         >
           {saving ? <span className="spinner" /> : <CheckCircle size={14} />}
-          {saving ? "Saving…" : "Save changes"}
+          {saving ? t("Saving…") : t("Save changes")}
         </button>
       </div>
     </div>
@@ -230,7 +231,7 @@ function GeneratedReview({
 
   async function save() {
     if (!text.trim()) {
-      setError("The transcript must not be blank.");
+      setError(t("The transcript must not be blank."));
       return;
     }
     setSaving(true);
@@ -242,7 +243,7 @@ function GeneratedReview({
         make_default: makeDefault || undefined,
       });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not save the voice");
+      setError(reason instanceof Error ? reason.message : t("Could not save the voice"));
     } finally {
       setSaving(false);
     }
@@ -253,11 +254,10 @@ function GeneratedReview({
       <div className="voice-review-head">
         <div>
           <h3>
-            <CheckCircle size={16} weight="fill" /> Voice generated
+            <CheckCircle size={16} weight="fill" /> {t("Voice generated")}
           </h3>
           <p className="panel-note">
-            The voice is already saved. Listen once, correct any Whisper
-            mistakes, then save the changes.
+            {t("The voice is already saved. Listen once, correct any Whisper mistakes, then save the changes.")}
           </p>
         </div>
       </div>
@@ -265,18 +265,18 @@ function GeneratedReview({
         controls
         preload="metadata"
         src={api.fileUrl(projectId, result.ref_file)}
-        aria-label={`Preview ${name || result.reference.name}`}
+        aria-label={t("Preview {name}", { name: name || result.reference.name })}
       />
       <div className="voice-meta-grid">
         <span>
           <strong>{formatDuration(result.duration_s)}</strong>
-          <small>duration</small>
+          <small>{t("duration")}</small>
         </span>
         <span>
           <strong>
             {result.f0_hz ? `${Math.round(result.f0_hz)} Hz` : "—"}
           </strong>
-          <small>median F0</small>
+          <small>{t("median F0")}</small>
         </span>
         <span>
           <strong>
@@ -284,7 +284,7 @@ function GeneratedReview({
               ? `${Math.round(result.transcript_confidence * 100)}%`
               : "—"}
           </strong>
-          <small>confidence</small>
+          <small>{t("confidence")}</small>
         </span>
         <span>
           <strong>
@@ -292,12 +292,12 @@ function GeneratedReview({
               ? `${result.window_start_s.toFixed(1)}–${result.window_end_s.toFixed(1)}s`
               : "—"}
           </strong>
-          <small>source window</small>
+          <small>{t("source window")}</small>
         </span>
       </div>
       <Warnings warnings={result.warnings} />
       <label className="voice-field">
-        <span>Name</span>
+        <span>{t("Name")}</span>
         <input
           className="input"
           value={name}
@@ -305,7 +305,7 @@ function GeneratedReview({
         />
       </label>
       <label className="voice-field">
-        <span>Transcript</span>
+        <span>{t("Transcript")}</span>
         <textarea
           className="input voice-transcript"
           value={text}
@@ -313,8 +313,7 @@ function GeneratedReview({
           spellCheck={false}
         />
         <small>
-          The voice is cloned from this text. It must match the audio
-          word-for-word; punctuation is fine, paraphrasing is not.
+          {t("The voice is cloned from this text. It must match the audio word-for-word; punctuation is fine, paraphrasing is not.")}
         </small>
       </label>
       <label className="voice-check">
@@ -323,7 +322,7 @@ function GeneratedReview({
           checked={makeDefault}
           onChange={(event) => setMakeDefault(event.target.checked)}
         />
-        Use as this character&apos;s default voice
+        {t("Use as this character's default voice")}
       </label>
       {error ? (
         <p className="voice-error" role="alert">
@@ -332,7 +331,7 @@ function GeneratedReview({
       ) : null}
       <div className="voice-editor-foot">
         <button type="button" className="button button-ghost button-sm" onClick={onCancel}>
-          Back to voices
+          {t("Back to voices")}
         </button>
         <button
           type="button"
@@ -341,7 +340,7 @@ function GeneratedReview({
           disabled={saving}
         >
           {saving ? <span className="spinner" /> : <CheckCircle size={14} />}
-          {saving ? "Saving…" : "Save changes"}
+          {saving ? t("Saving…") : t("Save changes")}
         </button>
       </div>
     </div>
@@ -419,7 +418,7 @@ export function VoiceStudio({
     null,
   );
   const [now, setNow] = useState(() => Date.now());
-  // "Design from description" sends exactly this text to the TTS engine, so the
+  // t("Design from description") sends exactly this text to the TTS engine, so the
   // panel must expose it. A deterministic parse learns names and lines, never
   // voices, and without this field the button would design a generic narrator
   // for everybody.
@@ -435,10 +434,10 @@ export function VoiceStudio({
     setDirectionBusy(true);
     try {
       await onDirection(speaker, direction.trim());
-      setNotice("Voice direction saved. The next design uses it.");
+      setNotice(t("Voice direction saved. The next design uses it."));
     } catch (reason) {
       setError(
-        reason instanceof Error ? reason.message : "Could not save the voice direction",
+        reason instanceof Error ? reason.message : t("Could not save the voice direction"),
       );
     } finally {
       setDirectionBusy(false);
@@ -568,14 +567,14 @@ export function VoiceStudio({
         <div className="voice-dialog-head">
           <div>
             <h2 id="voice-dialog-title">
-              <SpeakerHigh size={16} weight="fill" /> Voices for {character.name}
+              <SpeakerHigh size={16} weight="fill" /> {t("Voices for {name}", { name: character.name })}
             </h2>
             <p className="panel-note">
               {canGenerate
-                ? `${isCosyVoice ? "CosyVoice" : "Breeze"} clones from a 6–11 s clip plus its exact transcript.`
+                ? t("{engine} clones from a 6–11 s clip plus its exact transcript.", { engine: isCosyVoice ? "CosyVoice" : "Breeze" })
                 : isChatterbox
-                  ? "Chatterbox clones directly from an uploaded sample; no transcript is needed."
-                  : "Manage this character's reference voices."}
+                  ? t("Chatterbox clones directly from an uploaded sample; no transcript is needed.")
+                  : t("Manage this character's reference voices.")}
             </p>
           </div>
         </div>
@@ -583,15 +582,15 @@ export function VoiceStudio({
         {isCosyVoice ? null : (
           <div className="voice-direction">
             <label className="voice-field">
-              <span>Voice direction</span>
+              <span>{t("Voice direction")}</span>
               <textarea
                 className="input voice-transcript"
                 rows={2}
                 value={direction}
                 onChange={(event) => setDirection(event.target.value)}
-                placeholder="Woman in her fifties, gravelly, clipped military diction, barely-contained fear"
+                placeholder={t("Woman in her fifties, gravelly, clipped military diction, barely-contained fear")}
                 spellCheck={false}
-                aria-label={`Voice direction for ${character?.name ?? speaker}`}
+                aria-label={t("Voice direction for {name}", { name: character?.name ?? speaker })}
               />
             </label>
             <button
@@ -600,7 +599,7 @@ export function VoiceStudio({
               onClick={() => void saveDirection()}
               disabled={!directionDirty || directionBusy}
             >
-              {directionBusy ? "Saving…" : "Save direction"}
+              {directionBusy ? t("Saving…") : t("Save direction")}
             </button>
           </div>
         )}
@@ -622,7 +621,7 @@ export function VoiceStudio({
               <div
                 className="coverage-bar"
                 role="progressbar"
-                aria-label="Voice design progress"
+                aria-label={t("Voice design progress")}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round((designJob?.progress ?? 0) * 100)}
@@ -635,14 +634,15 @@ export function VoiceStudio({
                 />
               </div>
               <p className="voice-design-stage">
-                {designJob?.message || "Queued…"}
+                {designJob?.message || t("Queued…")}
               </p>
               <p className="voice-file-meta">
                 {designElapsed > 0
-                  ? `Elapsed ${formatDuration(designElapsed)} · `
+                  ? t("Elapsed {d} · ", { d: formatDuration(designElapsed) })
                   : ""}
-                Breeze loads the model and generates a 6–11 s reference. This can
-                take a minute or two.
+                {t(
+                  "Breeze loads the model and generates a 6–11 s reference. This can take a minute or two.",
+                )}
               </p>
             </section>
           ) : null}
@@ -651,23 +651,22 @@ export function VoiceStudio({
             <section className="voice-design-status voice-design-error" role="alert">
               <div className="voice-design-status-head">
                 <span>
-                  <WarningCircle size={14} weight="fill" /> Voice design failed
+                  <WarningCircle size={14} weight="fill" /> {t("Voice design failed")}
                 </span>
                 <button
                   type="button"
                   className="text-button"
                   onClick={() => setDismissedDesignError(designJob.id)}
                 >
-                  Dismiss
+                  {t("Dismiss")}
                 </button>
               </div>
               <p className="voice-error">
                 {designJob.error?.split("\n").filter(Boolean).slice(-1)[0] ??
-                  "Breeze could not design the reference voice."}
+                  t("Breeze could not design the reference voice.")}
               </p>
               <p className="voice-file-meta">
-                Check the character description and reference text, then try
-                again.
+                {t("Check the character description and reference text, then try again.")}
               </p>
             </section>
           ) : null}
@@ -688,10 +687,10 @@ export function VoiceStudio({
                   <Waveform size={18} />
                   <p>
                     {designBusy
-                      ? "The first voice is being designed above."
+                      ? t("The first voice is being designed above.")
                       : isCosyVoice
-                        ? "No voices yet. Generate one from a sample."
-                        : "No voices yet. Design one or generate one from a sample."}
+                        ? t("No voices yet. Generate one from a sample.")
+                        : t("No voices yet. Design one or generate one from a sample.")}
                   </p>
                 </div>
               ) : (
@@ -700,25 +699,25 @@ export function VoiceStudio({
                     <div className="voice-row">
                       <div className="voice-row-main">
                         <div className="voice-row-head">
-                          <strong>Default voice</strong>
-                          <span className="badge">Legacy</span>
-                          <span className="badge badge-accent">Default</span>
+                          <strong>{t("Default voice")}</strong>
+                          <span className="badge">{t("Legacy")}</span>
+                          <span className="badge badge-accent">{t("Default")}</span>
                         </div>
                         <p className="voice-row-meta">
-                          Stored before voice metadata existed.
+                          {t("Stored before voice metadata existed.")}
                           {character.ref_text
-                            ? " The transcript is available."
-                            : " No transcript is stored yet."}
+                            ? t(" The transcript is available.")
+                            : t(" No transcript is stored yet.")}
                         </p>
                         <audio
                           controls
                           preload="metadata"
                           src={api.fileUrl(project.id, legacyDefault)}
-                          aria-label="Preview the default voice"
+                          aria-label={t("Preview the default voice")}
                         />
                       </div>
                       <div className="voice-row-actions">
-                        <span className="panel-note">Re-generate to edit it here.</span>
+                        <span className="panel-note">{t("Re-generate to edit it here.")}</span>
                       </div>
                     </div>
                   ) : null}
@@ -731,7 +730,7 @@ export function VoiceStudio({
                             <strong>{entry.name}</strong>
                             {sourceBadge(entry.source)}
                             {isDefault ? (
-                              <span className="badge badge-accent">Default</span>
+                              <span className="badge badge-accent">{t("Default")}</span>
                             ) : null}
                           </div>
                           <p className="voice-row-meta">{voiceMeta(entry)}</p>
@@ -739,7 +738,7 @@ export function VoiceStudio({
                             controls
                             preload="metadata"
                             src={api.fileUrl(project.id, entry.file)}
-                            aria-label={`Preview ${entry.name}`}
+                            aria-label={t("Preview {name}", { name: entry.name })}
                           />
                           <Warnings warnings={entry.warnings} />
                         </div>
@@ -766,7 +765,7 @@ export function VoiceStudio({
                               setNotice("");
                             }}
                           >
-                            Edit
+                            {t("Edit")}
                           </button>
                         </div>
                       </div>
@@ -793,15 +792,13 @@ export function VoiceStudio({
             <>
               {!generationStarted ? (
                 <div className="voice-generate">
-                  <h3>Generate from a sample</h3>
+                  <h3>{t("Generate from a sample")}</h3>
                   <p className="panel-note">
-                    Upload one speaker with clean speech and no music.
-                    Recommended 15–30 s. Clips up to 2 minutes are cut
-                    automatically to the best 6–11 s window.
+                    {t("Upload one speaker with clean speech and no music. Recommended 15–30 s. Clips up to 2 minutes are cut automatically to the best 6–11 s window.")}
                   </p>
                   <label className="button button-secondary button-sm voice-file">
                     <FileAudio size={14} />
-                    {file ? file.name : "Choose audio file"}
+                    {file ? file.name : t("Choose audio file")}
                     <input
                       type="file"
                       accept="audio/*"
@@ -819,11 +816,11 @@ export function VoiceStudio({
                     </p>
                   ) : null}
                   <label className="voice-field">
-                    <span>Name (optional)</span>
+                    <span>{t("Name (optional)")}</span>
                     <input
                       className="input"
                       value={name}
-                      placeholder={`Sample ${references.length + 1}`}
+                      placeholder={t("Sample {n}", { n: references.length + 1 })}
                       onChange={(event) => setName(event.target.value)}
                     />
                   </label>
@@ -833,7 +830,7 @@ export function VoiceStudio({
                       checked={makeDefault}
                       onChange={(event) => setMakeDefault(event.target.checked)}
                     />
-                    Use as this character&apos;s default voice
+                    {t("Use as this character's default voice")}
                   </label>
                   {error ? (
                     <p className="voice-error" role="alert">
@@ -849,7 +846,7 @@ export function VoiceStudio({
                         setError("");
                       }}
                     >
-                      Back
+                      {t("Back")}
                     </button>
                     <button
                       type="button"
@@ -858,7 +855,7 @@ export function VoiceStudio({
                       disabled={!file || starting}
                     >
                       {starting ? <span className="spinner" /> : <Waveform size={14} />}
-                      {starting ? "Starting…" : "Generate voice"}
+                      {starting ? t("Starting…") : t("Generate voice")}
                     </button>
                   </div>
                 </div>
@@ -866,16 +863,16 @@ export function VoiceStudio({
 
               {generating ? (
                 <div className="voice-generate" role="status" aria-live="polite">
-                  <h3>Preparing the reference</h3>
+                  <h3>{t("Preparing the reference")}</h3>
                   <div className="render-progress">
                     <div className="render-progress-head">
-                      <span>{generateJob?.message || "Queued…"}</span>
+                      <span>{generateJob?.message || t("Queued…")}</span>
                       <strong>{Math.round((generateJob?.progress ?? 0) * 100)}%</strong>
                     </div>
                     <div
                       className="coverage-bar"
                       role="progressbar"
-                      aria-label="Reference generation progress"
+                      aria-label={t("Reference generation progress")}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round((generateJob?.progress ?? 0) * 100)}
@@ -887,18 +884,17 @@ export function VoiceStudio({
                     </div>
                   </div>
                   <p className="panel-note">
-                    This runs Whisper on the CPU. You can leave this page; the
-                    voice will appear in the list when it is ready.
+                    {t("This runs Whisper on the CPU. You can leave this page; the voice will appear in the list when it is ready.")}
                   </p>
                 </div>
               ) : null}
 
               {generationStarted && generateJob?.status === "failed" ? (
                 <div className="voice-generate">
-                  <h3>Generation failed</h3>
+                  <h3>{t("Generation failed")}</h3>
                   <p className="voice-error" role="alert">
                     {generateJob.error?.split("\n").filter(Boolean).slice(-1)[0] ??
-                      "The reference could not be generated."}
+                      t("The reference could not be generated.")}
                   </p>
                   <div className="voice-editor-foot">
                     <button
@@ -906,7 +902,7 @@ export function VoiceStudio({
                       className="button button-ghost button-sm"
                       onClick={() => setGenerationStarted(false)}
                     >
-                      Try again
+                      {t("Try again")}
                     </button>
                   </div>
                 </div>
@@ -942,7 +938,7 @@ export function VoiceStudio({
                   }}
                   disabled={designBusy}
                 >
-                  <Waveform size={14} /> Generate from sample
+                  <Waveform size={14} /> {t("Generate from sample")}
                 </button>
                 {canDesign ? (
                 <button
@@ -959,18 +955,18 @@ export function VoiceStudio({
                       seed: 42 + references.length,
                       description: direction.trim(),
                     });
-                    setNotice("Voice design started; it will appear in the list when ready.");
+                    setNotice(t("Voice design started; it will appear in the list when ready."));
                   }}
                   disabled={designBusy}
                 >
-                  <SpeakerHigh size={14} /> Design from description
+                  <SpeakerHigh size={14} /> {t("Design from description")}
                 </button>
                 ) : null}
               </>
             ) : null}
             {isChatterbox ? (
               <label className="button button-secondary button-sm voice-file">
-                <FileAudio size={14} /> Upload raw sample
+                <FileAudio size={14} /> {t("Upload raw sample")}
                 <input
                   type="file"
                   accept="audio/*"
@@ -980,9 +976,9 @@ export function VoiceStudio({
                       onUpload(
                         speaker,
                         next,
-                        `Sample ${(character.references?.length ?? 0) + 1}`,
+                        t("Sample {n}", { n: (character.references?.length ?? 0) + 1 }),
                       );
-                      setNotice("Sample uploaded.");
+                      setNotice(t("Sample uploaded."));
                     }
                   }}
                 />

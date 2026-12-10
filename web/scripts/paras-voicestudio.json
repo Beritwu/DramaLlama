@@ -1,0 +1,22 @@
+[
+  {
+    "en": "The voice is already saved. Listen once, correct any Whisper mistakes, then save the changes.",
+    "zh": "音色已保存。听一遍，纠正 Whisper 的识别错误，然后保存修改。"
+  },
+  {
+    "en": "The voice is cloned from this text. It must match the audio word-for-word; punctuation is fine, paraphrasing is not.",
+    "zh": "音色由这段文本克隆而来。它必须与音频逐字一致；标点无所谓，改写不行。"
+  },
+  {
+    "en": "Check the character description and reference text, then try again.",
+    "zh": "检查角色描述和参考文本，然后重试。"
+  },
+  {
+    "en": "Upload one speaker with clean speech and no music. Recommended 15–30 s. Clips up to 2 minutes are cut automatically to the best 6–11 s window.",
+    "zh": "上传一位说话人的干净语音，不要有音乐。建议 15–30 秒。最长 2 分钟的片段会自动截取最佳的 6–11 秒窗口。"
+  },
+  {
+    "en": "This runs Whisper on the CPU. You can leave this page; the voice will appear in the list when it is ready.",
+    "zh": "这一步在 CPU 上运行 Whisper。你可以离开本页；音色就绪后会出现在列表中。"
+  }
+]

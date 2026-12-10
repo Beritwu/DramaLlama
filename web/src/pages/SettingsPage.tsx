@@ -4,11 +4,12 @@ import { ArrowLeft, CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import { api } from "../api";
 import type { LlmConfig, LlmTestResult } from "../api";
 import { applyTheme, getTheme, type Theme } from "../theme";
+import { t } from "../i18n";
 
 function sourceLabel(source: string | undefined): string {
-  if (source === "file") return "saved in settings";
-  if (source === "env") return "from environment";
-  return "default";
+  if (source === "file") return t("saved in settings");
+  if (source === "env") return t("from environment");
+  return t("default");
 }
 
 export function SettingsPage() {
@@ -126,10 +127,10 @@ export function SettingsPage() {
       setConfig(cfg.llm);
       setApiKey("");
       setRemoveKey(false);
-      setNotice("Saved. The front-page engine stack already shows the new model.");
+      setNotice(t("Saved. The front-page engine stack already shows the new model."));
       void runTest({ api: protocol, url: url.trim(), model: model.trim() });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not save settings.");
+      setError(reason instanceof Error ? reason.message : t("Could not save settings."));
     } finally {
       setSaving(false);
     }
@@ -139,13 +140,13 @@ export function SettingsPage() {
     <div className="page">
       <Link to="/" className="back-link">
         <ArrowLeft size={14} />
-        Projects
+        {t("Projects")}
       </Link>
 
       <div className="section-head">
         <div>
-          <h2>Settings</h2>
-          <p>Script-parsing LLM · saved to this machine, never the key itself</p>
+          <h2>{t("Settings")}</h2>
+          <p>{t("Script-parsing LLM · saved to this machine, never the key itself")}</p>
         </div>
       </div>
 
@@ -171,9 +172,9 @@ export function SettingsPage() {
           <form className="form-card" onSubmit={save}>
             <div className="field">
               <span className="label">
-                Protocol <span>pick the endpoint family</span>
+                {t("Protocol")} <span>{t("pick the endpoint family")}</span>
               </span>
-              <div className="segmented" role="group" aria-label="LLM protocol">
+              <div className="segmented" role="group" aria-label={t("LLM protocol")}>
                 <button
                   type="button"
                   className={`segment${protocol === "ollama" ? " active" : ""}`}
@@ -194,19 +195,19 @@ export function SettingsPage() {
                   }}
                   aria-pressed={protocol === "openai"}
                 >
-                  OpenAI-compatible
+                  {t("OpenAI-compatible")}
                 </button>
               </div>
               <span className="panel-sub">
                 {protocol === "ollama"
-                  ? "Local Ollama or any Ollama-compatible endpoint."
-                  : "Hosted endpoints such as OpenCode Go (chat/completions)."}
+                  ? t("Local Ollama or any Ollama-compatible endpoint.")
+                  : t("Hosted endpoints such as OpenCode Go (chat/completions).")}
               </span>
             </div>
 
             <div className="field">
               <label className="label" htmlFor="llm-url">
-                Endpoint URL <span>{sourceLabel(config.sources.url)}</span>
+                {t("Endpoint URL")} <span>{sourceLabel(config.sources.url)}</span>
               </label>
               <input
                 id="llm-url"
@@ -228,7 +229,7 @@ export function SettingsPage() {
 
             <div className="field">
               <label className="label" htmlFor="llm-model">
-                Model <span>{sourceLabel(config.sources.model)}</span>
+                {t("Model")} <span>{sourceLabel(config.sources.model)}</span>
               </label>
               {models.length > 0 && !customModel ? (
                 <select
@@ -244,18 +245,18 @@ export function SettingsPage() {
                     }
                   }}
                 >
-                  {model === "" ? <option value="">Select a model…</option> : null}
+                  {model === "" ? <option value="">{t("Select a model…")}</option> : null}
                   {models.includes(model)
                     ? null
                     : model !== "" && (
-                        <option value={model}>{model} (current)</option>
+                        <option value={model}>{model} {t("(current)")}</option>
                       )}
                   {models.map((name) => (
                     <option key={name} value={name}>
                       {name}
                     </option>
                   ))}
-                  <option value="__custom">Other (custom value)…</option>
+                  <option value="__custom">{t("Other (custom value)…")}</option>
                 </select>
               ) : (
                 <input
@@ -273,9 +274,9 @@ export function SettingsPage() {
               )}
               {models.length > 0 ? (
                 <span className="panel-sub">
-                  {models.length} usable model{models.length === 1 ? "" : "s"}
+                  {t("{n} usable models", { n: models.length })}
                   {excludedCount > 0
-                    ? ` · ${excludedCount} hidden (embeddings)`
+                    ? t(" · {n} hidden (embeddings)", { n: excludedCount })
                     : ""}
                   .{" "}
                   {customModel ? (
@@ -287,24 +288,24 @@ export function SettingsPage() {
                         if (!models.includes(model)) setModel(models[0]);
                       }}
                     >
-                      Back to the list
+                      {t("Back to the list")}
                     </button>
                   ) : (
-                    "Editing the URL re-tests automatically."
+                    t("Editing the URL re-tests automatically.")
                   )}
                 </span>
               ) : (
                 <span className="panel-sub">
-                  Test the connection to load the endpoint&apos;s model list.
+                  {t("Test the connection to load the endpoint's model list.")}
                 </span>
               )}
             </div>
 
             <div className="field">
               <label className="label" htmlFor="llm-key">
-                API key{" "}
+                {t("API key")}{" "}
                 <span>
-                  {config.apiKeyConfigured ? "saved · hidden" : "only needed for hosted endpoints"}
+                  {config.apiKeyConfigured ? t("saved · hidden") : t("only needed for hosted endpoints")}
                 </span>
               </label>
               <div className="key-row">
@@ -320,8 +321,8 @@ export function SettingsPage() {
                   }}
                   placeholder={
                     config.apiKeyConfigured
-                      ? "•••••••• · leave blank to keep"
-                      : "Bearer token for the endpoint"
+                      ? t("•••••••• · leave blank to keep")
+                      : t("Bearer token for the endpoint")
                   }
                   autoComplete="off"
                   spellCheck={false}
@@ -339,7 +340,7 @@ export function SettingsPage() {
                         markEdited();
                       }}
                     >
-                      Undo
+                      {t("Undo")}
                     </button>
                   </span>
                 ) : (
@@ -351,7 +352,7 @@ export function SettingsPage() {
                       markEdited();
                     }}
                   >
-                    Remove saved key
+                    {t("Remove saved key")}
                   </button>
                 )
               ) : null}
@@ -359,21 +360,21 @@ export function SettingsPage() {
 
             <div className="status-line" aria-live="polite">
               {testing ? (
-                <span className="panel-sub">Testing connection…</span>
+                <span className="panel-sub">{t("Testing connection…")}</span>
               ) : test ? (
                 test.ok ? (
                   <span className="status-line-ok">
                     <CheckCircle size={15} weight="fill" />
-                    Connected · {test.provider} · {test.model}
+                    {t("Connected")} · {test.provider} · {test.model}
                   </span>
                 ) : (
                   <span className="status-line-bad">
                     <WarningCircle size={15} weight="fill" />
-                    {test.error ?? "No response"}
+                    {test.error ?? t("No response")}
                   </span>
                 )
               ) : (
-                <span className="panel-sub">Not tested yet.</span>
+                <span className="panel-sub">{t("Not tested yet.")}</span>
               )}
             </div>
 
@@ -383,7 +384,7 @@ export function SettingsPage() {
                 className="button button-primary"
                 disabled={saving || !dirty || !url.trim() || !model.trim()}
               >
-                {saving ? "Saving…" : "Save"}
+                {saving ? t("Saving…") : t("Save")}
               </button>
               <button
                 type="button"
@@ -393,7 +394,7 @@ export function SettingsPage() {
                   void runTest({ api: protocol, url: url.trim(), model: model.trim() })
                 }
               >
-                {testing ? "Testing…" : "Test connection"}
+                {testing ? t("Testing…") : t("Test connection")}
               </button>
             </div>
           </form>
@@ -407,7 +408,7 @@ export function SettingsPage() {
                 .updateConfig(null, { plan: sunoPlan })
                 .then((cfg) => {
                   if (cfg.suno) setSunoPlan(cfg.suno.plan);
-                  setNotice("Suno plan saved.");
+                  setNotice(t("Suno plan saved."));
                 })
                 .catch((reason: Error) => setError(reason.message))
                 .finally(() => setSavingPlan(false));
@@ -415,16 +416,16 @@ export function SettingsPage() {
           >
             <div className="field">
               <span className="label">
-                Suno plan <span>controls which generation options are sent</span>
+                {t("Suno plan")} <span>{t("controls which generation options are sent")}</span>
               </span>
-              <div className="segmented" role="group" aria-label="Suno plan">
+              <div className="segmented" role="group" aria-label={t("Suno plan")}>
                 <button
                   type="button"
                   className={`segment${sunoPlan === "free" ? " active" : ""}`}
                   onClick={() => setSunoPlan("free")}
                   aria-pressed={sunoPlan === "free"}
                 >
-                  Free
+                  {t("Free")}
                 </button>
                 <button
                   type="button"
@@ -437,13 +438,13 @@ export function SettingsPage() {
               </div>
               <span className="panel-sub">
                 {sunoPlan === "free"
-                  ? "Style influence, weirdness, audio influence and voice personas are withheld — Suno rejects them on free accounts."
-                  : "All generation knobs and voice personas are sent."}
+                  ? t("Style influence, weirdness, audio influence and voice personas are withheld — Suno rejects them on free accounts.")
+                  : t("All generation knobs and voice personas are sent.")}
               </span>
             </div>
             <div className="hero-actions">
               <button type="submit" className="button button-primary" disabled={savingPlan}>
-                {savingPlan ? "Saving…" : "Save plan"}
+                {savingPlan ? t("Saving…") : t("Save plan")}
               </button>
             </div>
           </form>
@@ -451,9 +452,9 @@ export function SettingsPage() {
           <form className="form-card" onSubmit={(event) => event.preventDefault()}>
             <div className="field">
               <span className="label">
-                Theme <span>appearance of the app</span>
+                {t("Theme")} <span>{t("appearance of the app")}</span>
               </span>
-              <div className="segmented" role="group" aria-label="Theme">
+              <div className="segmented" role="group" aria-label={t("Theme")}>
                 <button
                   type="button"
                   className={`segment${theme === "classic" ? " active" : ""}`}
@@ -463,7 +464,7 @@ export function SettingsPage() {
                   }}
                   aria-pressed={theme === "classic"}
                 >
-                  Classic
+                  {t("Classic")}
                 </button>
                 <button
                   type="button"
@@ -474,22 +475,20 @@ export function SettingsPage() {
                   }}
                   aria-pressed={theme === "violet"}
                 >
-                  Violet
+                  {t("Violet")}
                 </button>
               </div>
               <span className="panel-sub">
                 {theme === "classic"
-                  ? "Warm orange accent on a deep navy background (the original look)."
-                  : "Violet accent on a darker background."}
+                  ? t("Warm orange accent on a deep navy background (the original look).")
+                  : t("Violet accent on a darker background.")}
               </span>
             </div>
           </form>
 
           <div className="engine-note">
             <WarningCircle size={16} />
-            Settings file beats environment per key; unset keys still follow
-            DRAMA_LLAMA_LLM_URL / DRAMA_LLAMA_LLM / DRAMA_LLAMA_LLM_API_KEY,
-            and the plan follows DRAMA_LLAMA_SUNO_PLAN.
+            {t("Settings file beats environment per key; unset keys still follow DRAMA_LLAMA_LLM_URL / DRAMA_LLAMA_LLM / DRAMA_LLAMA_LLM_API_KEY, and the plan follows DRAMA_LLAMA_SUNO_PLAN.")}
           </div>
         </div>
       )}

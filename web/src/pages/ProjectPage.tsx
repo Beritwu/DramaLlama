@@ -49,11 +49,12 @@ import {
   initials,
   speakerStyle,
 } from "../utils";
+import { t } from "../i18n";
 
 const STEPS = [
   { id: "script", label: "Script", icon: FileText },
-  { id: "voices", label: "Voices", icon: SpeakerHigh },
-  { id: "stems", label: "Stems", icon: Waveform },
+  { id: "voices", label: t("Voices"), icon: SpeakerHigh },
+  { id: "stems", label: t("Stems"), icon: Waveform },
   { id: "cut", label: "Cut", icon: Scissors },
   { id: "sound", label: "Sound", icon: MusicNotes },
   { id: "stage", label: "Stage", icon: MapPin },
@@ -110,7 +111,7 @@ function ErrorDialog({
             <WarningCircle size={14} weight="fill" /> {title}
           </span>
           <button type="button" className="text-button" onClick={onClose}>
-            Close
+            {t("Close")}
           </button>
         </div>
         {captcha ? (
@@ -129,11 +130,11 @@ function ErrorDialog({
               onClick={onRecheck}
               disabled={rechecking}
             >
-              {rechecking ? "Checking…" : "Re-check verification"}
+              {rechecking ? t("Checking…") : t("Re-check verification")}
             </button>
           ) : null}
           <button type="button" className="button button-secondary button-sm" onClick={onClose}>
-            Dismiss
+            {t("Dismiss")}
           </button>
         </div>
       </div>
@@ -167,9 +168,9 @@ function CoveragePanel({ project }: { project: Project }) {
         <div>
           <h2 className="panel-title">
             <CheckCircle size={15} weight="fill" />
-            Parse coverage
+            {t("Parse coverage")}
           </h2>
-          <p className="panel-sub">dialogue accounted for</p>
+          <p className="panel-sub">{t("dialogue accounted for")}</p>
         </div>
         <span className={`badge ${coverage === 100 ? "badge-accent" : ""}`}>
           {coverage}%
@@ -177,7 +178,7 @@ function CoveragePanel({ project }: { project: Project }) {
       </div>
       <div className="coverage">
         <div className="coverage-head">
-          <span>{report?.unknown_lines ?? 0} unparsed</span>
+          <span>{report?.unknown_lines ?? 0} {t("unparsed")}</span>
           <strong>{coverage}%</strong>
         </div>
         <div
@@ -196,13 +197,13 @@ function CoveragePanel({ project }: { project: Project }) {
               <div className="warning-item" key={`${warning.source_line}-${index}`}>
                 <WarningCircle size={11} weight="fill" />
                 <span>
-                  line {warning.source_line}: {warning.message}
+                  {t("line")} {warning.source_line}: {warning.message}
                 </span>
               </div>
             ))}
             {report.warnings.length > 4 ? (
               <div className="warning-item">
-                <span>+ {report.warnings.length - 4} more warnings</span>
+                <span>{t("+ {n} more warnings", { n: report.warnings.length - 4 })}</span>
               </div>
             ) : null}
           </div>
@@ -210,7 +211,7 @@ function CoveragePanel({ project }: { project: Project }) {
           <div className="warnings">
             <div className="warning-item">
               <CheckCircle size={11} weight="fill" style={{ color: "var(--green)" }} />
-              <span>Every dialogue line was accounted for.</span>
+              <span>{t("Every dialogue line was accounted for.")}</span>
             </div>
           </div>
         )}
@@ -261,7 +262,7 @@ function SunoPersonaPicker({
   }, []);
 
   if (personas === undefined)
-    return <span className="panel-sub">loading voices…</span>;
+    return <span className="panel-sub">{t("loading voices…")}</span>;
   // Bridge offline: hide the picker, the preset voice still renders.
   if (personas === null) return null;
 
@@ -313,13 +314,13 @@ function SunoPersonaPicker({
           setPreviewUrl(null);
           onSelect(character.id, next);
         }}
-        aria-label={`Suno voice for ${character.name}`}
+        aria-label={t("Suno voice for {name}", { name: character.name })}
       >
-        <option value="">Preset voice (no persona)</option>
+        <option value="">{t("Preset voice (no persona)")}</option>
         {personas.map((persona) => (
           <option key={persona.id ?? persona.name} value={persona.id ?? ""}>
             {persona.name} ·{" "}
-            {persona.persona_model === "style_persona" ? "style" : "voice"}
+            {persona.persona_model === "style_persona" ? t("style") : t("voice")}
           </option>
         ))}
       </select>
@@ -330,7 +331,7 @@ function SunoPersonaPicker({
           onClick={() => void preview(selected)}
           disabled={previewBusy}
         >
-          {previewBusy ? "Loading…" : "Preview voice"}
+          {previewBusy ? t("Loading…") : t("Preview voice")}
         </button>
       ) : null}
       {previewUrl ? (
@@ -389,18 +390,18 @@ function SunoImportRow({
   if (clips === null) return null;
 
   if (clips === undefined && loading) {
-    return <span className="panel-sub">loading Suno files…</span>;
+    return <span className="panel-sub">{t("loading Suno files…")}</span>;
   }
 
   if (clips === undefined) {
-    return <span className="panel-sub">loading Suno files…</span>;
+    return <span className="panel-sub">{t("loading Suno files…")}</span>;
   }
 
   if (!clips || clips.length === 0) {
     if (loading) {
-      return <span className="panel-sub">loading Suno files…</span>;
+      return <span className="panel-sub">{t("loading Suno files…")}</span>;
     }
-    return <span className="panel-sub">no Suno files yet</span>;
+    return <span className="panel-sub">{t("no Suno files yet")}</span>;
   }
 
   return (
@@ -420,11 +421,11 @@ function SunoImportRow({
             setSelectedId(event.target.value);
           }}
           disabled={disabled || loading}
-          title="Pick one of your recent Suno generations to attach as a take"
-          aria-label={`Import Suno file as take for ${stem.speaker}`}
+          title={t("Pick one of your recent Suno generations to attach as a take")}
+          aria-label={t("Import Suno file as take for {name}", { name: stem.speaker })}
           style={{ maxWidth: 280, textOverflow: "ellipsis" }}
         >
-          <option value="">{loading ? "Loading…" : "Import from Suno…"}</option>
+          <option value="">{loading ? t("Loading…") : t("Import from Suno…")}</option>
           {clips.map((clip) => (
             <option
               key={clip.id ?? `${clip.title}-${clip.created_at}`}
@@ -438,7 +439,7 @@ function SunoImportRow({
             </option>
           ))}
           {limit < 500 ? (
-            <option value="__more">Show all recent files…</option>
+            <option value="__more">{t("Show all recent files…")}</option>
           ) : null}
         </select>
         <button
@@ -448,10 +449,10 @@ function SunoImportRow({
             if (selectedId) onImport(stem, selectedId);
           }}
           disabled={disabled || !selectedId || loading}
-          title="Download this Suno file and attach it as the selected take"
+          title={t("Download this Suno file and attach it as the selected take")}
         >
           <DownloadSimple size={14} />
-          Import
+          {t("Import")}
         </button>
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6, fontSize: 12, color: "var(--text-muted)" }}>
@@ -461,7 +462,7 @@ function SunoImportRow({
           onChange={(event) => setStemsOnly(event.target.checked)}
           disabled={disabled || loading}
         />
-        Show stems only
+        {t("Show stems only")}
       </label>
     </div>
   );
@@ -567,26 +568,26 @@ function SunoStemFields({
     <div className="suno-stem">
       <div className="field">
         <span className="label">
-          Suno voice <span>persona for {character.name}</span>
+          {t("Suno voice")} <span>{t("Persona for {name}", { name: character.name })}</span>
         </span>
         <SunoPersonaPicker character={character} onSelect={onSelectPersona} />
       </div>
       <div className="field">
         <label className="label" htmlFor={`suno-title-${stem.id}`}>
-          Song title <span>sent to Suno with this stem</span>
+          {t("Song title")} <span>{t("sent to Suno with this stem")}</span>
         </label>
         <input
           id={`suno-title-${stem.id}`}
           className="input"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder={`dialogue ${stem.id}`}
+          placeholder={t("dialogue {id}", { id: stem.id })}
           spellCheck={false}
         />
       </div>
       <div className="field">
         <label className="label" htmlFor={`suno-tags-${stem.id}`}>
-          Style tags <span>music style prompt for this stem</span>
+          {t("Style tags")} <span>music style prompt for this stem</span>
         </label>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <input
@@ -594,7 +595,7 @@ function SunoStemFields({
             className="input"
             value={tags}
             onChange={(event) => setTags(event.target.value)}
-            placeholder="audio drama radio play"
+            placeholder={t("audio drama radio play")}
             spellCheck={false}
             style={{ flex: 1 }}
           />
@@ -603,8 +604,8 @@ function SunoStemFields({
             className="button button-secondary button-sm"
             onClick={() => void runSuggest()}
             disabled={suggesting}
-            title="Let the local LLM propose style tags (title stays untouched)"
-            aria-label="Suggest style tags with LLM"
+            title={t("Let the local LLM propose style tags (title stays untouched)")}
+            aria-label={t("Suggest style tags with LLM")}
           >
             {suggesting ? <span className="spinner" /> : <MagicWand size={14} weight="fill" />}
           </button>
@@ -612,21 +613,21 @@ function SunoStemFields({
       </div>
       <div className="field">
         <label className="label" htmlFor={`suno-exclude-${stem.id}`}>
-          Exclude styles <span>styles to avoid (negative prompt)</span>
+          {t("Exclude styles")} <span>{t("styles to avoid (negative prompt)")}</span>
         </label>
         <input
           id={`suno-exclude-${stem.id}`}
           className="input"
           value={excludeTags}
           onChange={(event) => setExcludeTags(event.target.value)}
-          placeholder="e.g. heavy metal, autotune"
+          placeholder={t("e.g. heavy metal, autotune")}
           spellCheck={false}
         />
       </div>
       <div className="field">
         <label className="label" htmlFor={`suno-weird-${stem.id}`}>
           Weirdness{" "}
-          <span>{weirdness === null ? "auto" : weirdness}</span>
+          <span>{weirdness === null ? t("auto") : weirdness}</span>
         </label>
         <div className="slider-row">
           <input
@@ -643,9 +644,9 @@ function SunoStemFields({
               type="button"
               className="button button-ghost button-sm"
               onClick={() => setWeirdness(null)}
-              title="Back to Suno default"
+              title={t("Back to Suno default")}
             >
-              auto
+              {t("auto")}
             </button>
           ) : null}
         </div>
@@ -653,7 +654,7 @@ function SunoStemFields({
       <div className="field">
         <label className="label" htmlFor={`suno-style-${stem.id}`}>
           Style influence{" "}
-          <span>{styleWeight === null ? "auto" : styleWeight}</span>
+          <span>{styleWeight === null ? t("auto") : styleWeight}</span>
         </label>
         <div className="slider-row">
           <input
@@ -670,9 +671,9 @@ function SunoStemFields({
               type="button"
               className="button button-ghost button-sm"
               onClick={() => setStyleWeight(null)}
-              title="Back to engine default (20)"
+              title={t("Back to engine default (20)")}
             >
-              auto
+              {t("auto")}
             </button>
           ) : null}
         </div>
@@ -680,7 +681,7 @@ function SunoStemFields({
       <div className="field">
         <label className="label" htmlFor={`suno-audio-${stem.id}`}>
           Audio influence{" "}
-          <span>{audioWeight === null ? "auto" : audioWeight}</span>
+          <span>{audioWeight === null ? t("auto") : audioWeight}</span>
         </label>
         <div className="slider-row">
           <input
@@ -697,16 +698,16 @@ function SunoStemFields({
               type="button"
               className="button button-ghost button-sm"
               onClick={() => setAudioWeight(null)}
-              title="Back to Suno default"
+              title={t("Back to Suno default")}
             >
-              auto
+              {t("auto")}
             </button>
           ) : null}
         </div>
       </div>
       <div className="field">
         <label className="label" htmlFor={`suno-mv-${stem.id}`}>
-          Model <span>per-stem override</span>
+          Model <span>{t("per-stem override")}</span>
         </label>
         <select
           id={`suno-mv-${stem.id}`}
@@ -714,7 +715,7 @@ function SunoStemFields({
           value={mv}
           onChange={(event) => setMv(event.target.value)}
         >
-          <option value="">Character default</option>
+          <option value="">{t("Character default")}</option>
           <option value="chirp-hawk">v6 · chirp-hawk</option>
           <option value="chirp-hawk-wild">v6 wild · chirp-hawk-wild</option>
           <option value="chirp-goose">v6 mini · chirp-goose</option>
@@ -728,7 +729,7 @@ function SunoStemFields({
       </div>
       <div className="field">
         <label className="label" htmlFor={`suno-gender-${stem.id}`}>
-          Vocal gender <span>preset voices only</span>
+          {t("Vocal gender")} <span>{t("preset voices only")}</span>
         </label>
         <select
           id={`suno-gender-${stem.id}`}
@@ -736,9 +737,9 @@ function SunoStemFields({
           value={vocalGender}
           onChange={(event) => setVocalGender(event.target.value)}
         >
-          <option value="">Auto</option>
-          <option value="f">Female</option>
-          <option value="m">Male</option>
+          <option value="">{t("Auto")}</option>
+          <option value="f">{t("Female")}</option>
+          <option value="m">{t("Male")}</option>
         </select>
       </div>
     </div>
@@ -779,14 +780,14 @@ function CastPanel({
         <div>
           <h2 className="panel-title">
             <UsersThree size={15} weight="fill" />
-            Cast
+            {t("Cast")}
           </h2>
-          <p className="panel-sub">{cast.length} characters detected</p>
+          <p className="panel-sub">{t("{n} characters detected", { n: cast.length })}</p>
         </div>
       </div>
       <div className="cast-panel">
         {cast.length === 0 ? (
-          <p className="cast-desc">No speakers yet.</p>
+          <p className="cast-desc">{t("No speakers yet.")}</p>
         ) : (
           cast.map((character) => {
             const job = jobs[`char:${character.id}`];
@@ -810,24 +811,24 @@ function CastPanel({
                 <div className="cast-body">
                   <p className="cast-name">{character.name}</p>
                   <p className="cast-lines">
-                    {character.count} line{character.count === 1 ? "" : "s"} ·{" "}
+                    {t("{n} lines", { n: character.count })} ·{" "}
                     {isSuno
-                      ? "Suno voice"
+                      ? t("Suno voice")
                       : isChatterbox || isCosyVoice
-                        ? `${engineLabel(engine)} clone`
-                        : `${engineLabel(engine)} reference`}
+                        ? `${engineLabel(engine)} ${t("clone")}`
+                        : `${engineLabel(engine)} ${t("reference")}`}
                   </p>
                   {character.description ? (
                     <p className="cast-desc">{character.description}</p>
                   ) : null}
                   <div className="cast-voice">
                     {character.ref_file ? (
-                      <span className="badge">voice sample ready</span>
+                      <span className="badge">{t("voice sample ready")}</span>
                     ) : null}
                     {!character.ref_file && isChatterbox ? (
                       <label className="button button-secondary button-sm cast-upload">
                         <Waveform size={12} />
-                        Upload voice
+                        {t("Upload voice")}
                         <input
                           type="file"
                           accept="audio/*"
@@ -841,7 +842,7 @@ function CastPanel({
                     {character.ref_file && isChatterbox ? (
                       <label className="button button-ghost button-sm cast-upload">
                         <Waveform size={12} />
-                        Upload voice
+                        {t("Upload voice")}
                         <input
                           type="file"
                           accept="audio/*"
@@ -851,7 +852,7 @@ function CastPanel({
                               onUpload(
                                 character.id,
                                 file,
-                                `Voice ${(character.references?.length ?? 0) + 1}`,
+                                t("Voice {n}", { n: (character.references?.length ?? 0) + 1 }),
                               );
                           }}
                         />
@@ -863,14 +864,14 @@ function CastPanel({
                         className="button button-secondary button-sm"
                         onClick={() =>
                           onDesign(character.id, {
-                            name: `Voice ${(character.references?.length ?? 0) + 1}`,
+                            name: t("Voice {n}", { n: (character.references?.length ?? 0) + 1 }),
                             seed: 42 + (character.references?.length ?? 0),
                           })
                         }
                         disabled={busy}
                       >
                         {busy ? <span className="spinner" /> : <Waveform size={12} />}
-                        {busy ? "Designing…" : "Design voice"}
+                        {busy ? t("Designing…") : t("Design voice")}
                       </button>
                     ) : null}
                     {character.ref_file && isBreeze ? (
@@ -879,14 +880,14 @@ function CastPanel({
                         className="button button-ghost button-sm"
                         onClick={() =>
                           onDesign(character.id, {
-                            name: `Voice ${(character.references?.length ?? 0) + 1}`,
+                            name: t("Voice {n}", { n: (character.references?.length ?? 0) + 1 }),
                             seed: 42 + (character.references?.length ?? 0),
                           })
                         }
                         disabled={busy}
-                        title="Design an additional named voice for per-stem selection in Render"
+                        title={t("Design an additional named voice for per-stem selection in Render")}
                       >
-                        Add voice
+                        {t("Add voice")}
                       </button>
                     ) : null}
                     {isBreeze || isChatterbox || isCosyVoice ? (
@@ -894,10 +895,10 @@ function CastPanel({
                         type="button"
                         className="button button-ghost button-sm"
                         onClick={() => onOpenVoices(character.id)}
-                        title="Open the voice list and generation tools"
+                        title={t("Open the voice list and generation tools")}
                       >
                         <SpeakerHigh size={12} />
-                        Voices
+                        {t("Voices")}
                         {character.references?.length
                           ? ` (${character.references.length})`
                           : ""}
@@ -1003,12 +1004,12 @@ function RenderBoard({
         <div>
           <h2 className="panel-title">
             <Waveform size={15} weight="fill" />
-            Render queue
+            {t("Render queue")}
           </h2>
           <p className="panel-sub">
-            {ready}/{project.stems.length} stems ready ·{" "}
-            {engineLabel(defaultEngine)} default{" "}
-            {defaultEngine === "suno" ? "via BetterSuno" : "on GPU"} · Whisper on CPU
+            {ready}/{project.stems.length} {t("stems ready")} ·{" "}
+            {engineLabel(defaultEngine)} {t("default")}{" "}
+            {defaultEngine === "suno" ? t("via BetterSuno") : t("on GPU")} · Whisper on CPU
           </p>
           {defaultEngine === "cosyvoice" ? (
             <p className="panel-note">
@@ -1026,34 +1027,34 @@ function RenderBoard({
             disabled={building}
           >
             {building ? <span className="spinner" /> : <MagicWand size={14} weight="fill" />}
-            {building ? "Building…" : project.stems.length ? "Rebuild stems" : "Build stems"}
+            {building ? t("Building…") : project.stems.length ? t("Rebuild stems") : t("Build stems")}
           </button>
           {batch.state === "running" ? (
             <span className="panel-sub">
-              batch {Math.min(batch.done.length + 1, batch.total)}/{batch.total}
+              {t("batch")} {Math.min(batch.done.length + 1, batch.total)}/{batch.total}
               {batch.current ? ` · ${batch.current.speaker}` : ""}
             </span>
           ) : null}
           {batch.state === "paused_captcha" ? (
-            <span className="render-warn">paused · verification needed</span>
+            <span className="render-warn">{t("paused · verification needed")}</span>
           ) : null}
           <button
             type="button"
             className="button button-primary button-sm"
             disabled={batch.state === "running" || project.stems.length === 0}
             onClick={() => onRenderAll(project.stems, false)}
-            title="Render every stem that has no takes yet, one after another"
+            title={t("Render every stem that has no takes yet, one after another")}
           >
-            {batch.state === "running" ? "Generating…" : "Generate all"}
+            {batch.state === "running" ? t("Generating…") : t("Generate all")}
           </button>
           {defaultEngine === "suno" ? (
-            <label className="panel-sub" title="Runs Demucs on the CPU after each Suno render to produce a vocals-only take">
+            <label className="panel-sub" title={t("Runs Demucs on the CPU after each Suno render to produce a vocals-only take")}>
               <input
                 type="checkbox"
                 checked={autoExtractVocals}
                 onChange={(event) => onAutoExtractChange(event.target.checked)}
               />{" "}
-              extract vocals after render
+              {t("extract vocals after render")}
             </label>
           ) : null}
           {defaultEngine === "suno" ? (
@@ -1061,20 +1062,20 @@ function RenderBoard({
               type="button"
               className="button button-ghost button-sm"
               onClick={onExtractAll}
-              title="Extract isolated vocals for each stem's current Suno take, if it has none yet"
+              title={t("Extract isolated vocals for each stem's current Suno take, if it has none yet")}
             >
-              Extract all vocals
+              {t("Extract all vocals")}
             </button>
           ) : null}
           <button type="button" className="button button-ghost button-sm" onClick={onRefresh}>
-            Refresh
+            {t("Refresh")}
           </button>
         </div>
       </section>
 
       {byScene.length === 0 ? (
         <div className="empty-list">
-          Build stems first, then give each character a voice.
+          {t("Build stems first, then give each character a voice.")}
         </div>
       ) : (
         <div className="stems-board">
@@ -1082,7 +1083,7 @@ function RenderBoard({
             <section className="stem-scene" key={scene.id}>
               <div className="scene-head">
                 <span className="scene-number">{String(scene.id).padStart(2, "0")}</span>
-                <span className="scene-heading">{scene.heading || `Scene ${scene.id}`}</span>
+                <span className="scene-heading">{scene.heading || t("Scene {n}", { n: scene.id })}</span>
               </div>
               <div className="render-grid">
                 {stems.map((stem) => {
@@ -1098,7 +1099,7 @@ function RenderBoard({
                   const otherVoices = defaultVoice
                     ? refVoices.filter((ref) => ref.id !== defaultVoice.id)
                     : refVoices;
-                  const defaultLabel = defaultVoice ? defaultVoice.name : "Default voice";
+                  const defaultLabel = defaultVoice ? defaultVoice.name : t("Default voice");
                   const selectedRefVoice =
                     stem.ref_voice_id && stem.ref_voice_id !== defaultVoice?.id
                       ? stem.ref_voice_id
@@ -1174,12 +1175,16 @@ function RenderBoard({
                           {busy
                             ? rendering
                               ? job?.status
-                              : aligning
-                                ? "aligning"
+                                ? t(job.status)
                                 : job?.status
+                              : aligning
+                                ? t("aligning")
+                                : job?.status
+                                  ? t(job.status)
+                                  : job?.status
                             : take
-                              ? `${stem.takes.length} take${stem.takes.length === 1 ? "" : "s"}`
-                              : "not rendered"}
+                              ? t("{n} takes", { n: stem.takes.length })
+                              : t("not rendered")}
                         </span>
                       </div>
 
@@ -1188,7 +1193,7 @@ function RenderBoard({
                           <div className="render-progress-head">
                             <span>
                               {job?.message ||
-                                (aligning ? "Aligning…" : job?.status)}
+                                (aligning ? t("Aligning…") : job?.status ? t(job.status) : "")}
                             </span>
                             <strong>{Math.round((job?.progress ?? 0) * 100)}%</strong>
                           </div>
@@ -1216,23 +1221,23 @@ function RenderBoard({
                           ).split(/\n/).length,
                         )}
                         disabled={renderBusy || (!newMode[stem.id] && stem.takes.length > 0)}
-                        aria-label={`Source text for ${stem.speaker}`}
+                        aria-label={t("Source text for {name}", { name: stem.speaker })}
                         onBlur={(event) => void onSaveStemText(stem, event.target.value)}
                       />
                       <div className="engine-row">
                         <span className="badge">{engineLabel(selectedEngine)}</span>
                         {showRefVoice ? (
                           <label className="cue-field">
-                            <span>Reference</span>
+                            <span>{t("Reference")}</span>
                             <select
                               value={selectedRefVoice}
                               onChange={(event) =>
                                 onRefVoiceChange(stem, event.target.value)
                               }
                               disabled={renderBusy}
-                              title="Which of the speaker's voices to render with"
+                              title={t("Which of the speaker's voices to render with")}
                             >
-                              <option value="">{`${defaultLabel} (default)`}</option>
+                              <option value="">{`${defaultLabel} ${t("(default)")}`}</option>
                               {otherVoices.map((ref) => (
                                 <option key={ref.id} value={ref.id}>
                                   {ref.name}
@@ -1244,9 +1249,9 @@ function RenderBoard({
                       </div>
 
                       <div className="render-meta">
-                        <span>{stem.line_ids.length} lines</span>
-                        <span>scene {stem.scene}</span>
-                        {take ? <span>{formatDuration(take.duration_s)} audio</span> : null}
+                        <span>{stem.line_ids.length} {t("lines")}</span>
+                        <span>{t("scene")} {stem.scene}</span>
+                        {take ? <span>{formatDuration(take.duration_s)} {t("audio")}</span> : null}
                         {take?.f0_hz ? <span>F0 {Math.round(take.f0_hz)} Hz</span> : null}
                         {take?.mfcc_sim ? <span>MFCC {take.mfcc_sim.toFixed(3)}</span> : null}
                       </div>
@@ -1286,7 +1291,7 @@ function RenderBoard({
                               style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
                             >
                               T{index + 1} · {take.engine}
-                              {take.vocal_isolated ? " vocal" : ""} ·{" "}
+                              {take.vocal_isolated ? t(" vocal") : ""} ·{" "}
                               {formatDuration(take.duration_s)}
                               {take.clip_id ? ` · clip ${take.clip_id.slice(-4)}` : ""}
                               {take.f0_hz ? ` · ${Math.round(take.f0_hz)} Hz` : ""}
@@ -1302,13 +1307,13 @@ function RenderBoard({
                                     onRefresh();
                                   })
                                   .catch((err: Error) =>
-                                    onShowError("Remove take failed", err.message),
+                                    onShowError(t("Remove take failed"), err.message),
                                   );
                               }}
                               disabled={renderBusy}
-                              title="Remove take"
-                              aria-label="Remove take"
-                              style={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0, padding: "0 6px", borderLeft: "1px solid rgba(255,255,255,0.15)", alignSelf: "stretch", height: "auto" }}
+                              title={t("Remove take")}
+                              aria-label={t("Remove take")}
+                              style={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0, padding: "0 6px", borderLeft: "1px solid rgba(255,255,255,0.15)", alignSelf: "stretch", height: t("auto") }}
                             >
                               ×
                             </button>
@@ -1323,7 +1328,7 @@ function RenderBoard({
                           }
                           disabled={renderBusy}
                         >
-                          New
+                          {t("New")}
                         </button>
                       </div>
 
@@ -1341,16 +1346,16 @@ function RenderBoard({
                       {alignment ? (
                         <div className="render-align">
                           <span>
-                            align {alignment.lines.length}/{stem.line_ids.length} lines
+                            {t("align")} {alignment.lines.length}/{stem.line_ids.length} {t("lines")}
                           </span>
                           <span>
-                            conf{" "}
+                            {t("conf")}{" "}
                             {averageConfidence !== null
                               ? `${Math.round(averageConfidence * 100)}%`
-                              : "n/a"}
+                              : t("n/a")}
                           </span>
                           {lowConfidence > 0 ? (
-                            <span className="render-warn">{lowConfidence} low</span>
+                            <span className="render-warn">{lowConfidence} {t("low")}</span>
                           ) : null}
                         </div>
                       ) : null}
@@ -1364,9 +1369,9 @@ function RenderBoard({
                           <button
                             type="button"
                             className="text-button"
-                            onClick={() => onShowError("Render failed", failedJob.error ?? "")}
+                            onClick={() => onShowError(t("Render failed"), failedJob.error ?? "")}
                           >
-                            Details
+                            {t("Details")}
                           </button>
                         </div>
                       ) : null}
@@ -1383,10 +1388,10 @@ function RenderBoard({
                                 }))
                               }
                               disabled={renderBusy}
-                              title="Stem extraction method"
+                              title={t("Stem extraction method")}
                             >
-                              <option value="demucs">Demucs (local)</option>
-                              <option value="suno">Suno stems (paid)</option>
+                              <option value="demucs">{t("Demucs (local)")}</option>
+                              <option value="suno">{t("Suno stems (paid)")}</option>
                             </select>
                           ) : null}
                           <button
@@ -1401,7 +1406,7 @@ function RenderBoard({
                               )
                             }
                             disabled={renderBusy}
-                            title="Extract vocals and instrumental from this take"
+                            title={t("Extract vocals and instrumental from this take")}
                           >
                             {extractJob?.status === "queued" || extractJob?.status === "running" ? (
                               <span className="spinner" />
@@ -1409,8 +1414,8 @@ function RenderBoard({
                               <Scissors size={14} />
                             )}
                             {extractJob?.status === "queued" || extractJob?.status === "running"
-                              ? "Extracting…"
-                              : "Extract Stem"}
+                              ? t("Extracting…")
+                              : t("Extract Stem")}
                           </button>
                         </div>
                       ) : null}
@@ -1422,7 +1427,7 @@ function RenderBoard({
                         >
                           <div>
                             <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                              Extracted voice
+                              {t("Extracted voice")}
                             </span>
                             <audio
                               controls
@@ -1447,19 +1452,19 @@ function RenderBoard({
                           {readyForStem ? (
                             <span className="badge">
                               {selectedEngine === "suno"
-                                ? "preset voice"
+                                ? t("preset voice")
                                 : selectedEngine === "chatterbox"
-                                  ? "optional sample"
-                                  : "ref ready"}
+                                  ? t("optional sample")
+                                  : t("ref ready")}
                             </span>
                           ) : (
-                            <span className="render-missing">no reference voice</span>
+                            <span className="render-missing">{t("no reference voice")}</span>
                           )}
                           <button
                             type="button"
                             className="button button-primary button-sm"
                             onClick={() => {
-                              // Leave "New" so the finished takes show with the
+                              // Leave t("New") so the finished takes show with the
                               // engine's pick selected. Staying here hid them,
                               // and clicking one to listen changed the pick.
                               setNewMode((prev) => ({ ...prev, [stem.id]: false }));
@@ -1470,11 +1475,11 @@ function RenderBoard({
                             {busy ? <span className="spinner" /> : <Waveform size={14} weight="bold" />}
                             {busy
                               ? rendering
-                                ? "Generating…"
+                                ? t("Generating…")
                                 : aligning
-                                  ? "Aligning…"
-                                  : "Generating…"
-                              : "Generate"}
+                                  ? t("Aligning…")
+                                  : t("Generating…")
+                              : t("Generate")}
                           </button>
                         </div>
                       ) : null}
@@ -1573,7 +1578,7 @@ function SoundBoard({
     // the dialogue when it reflows.
     const freeform = kind === "music";
     if (!freeform && !anchorLineId) {
-      onError("Choose a line to anchor the cue to.");
+      onError(t("Choose a line to anchor the cue to."));
       return;
     }
     try {
@@ -1589,13 +1594,13 @@ function SoundBoard({
       });
       onProject(updated);
     } catch (reason) {
-      onError(reason instanceof Error ? reason.message : "Could not add cue");
+      onError(reason instanceof Error ? reason.message : t("Could not add cue"));
     }
   }
 
   async function generateSuno() {
     if (!sunoPrompt.trim()) {
-      onError("Describe the music you want first.");
+      onError(t("Describe the music you want first."));
       return;
     }
     try {
@@ -1608,7 +1613,7 @@ function SoundBoard({
       });
       onTrackJob("suno", job);
     } catch (reason) {
-      onError(reason instanceof Error ? reason.message : "Could not start Suno");
+      onError(reason instanceof Error ? reason.message : t("Could not start Suno"));
     }
   }
 
@@ -1629,7 +1634,7 @@ function SoundBoard({
       });
       onProject(updated);
     } catch (reason) {
-      onError(reason instanceof Error ? reason.message : "Could not add Suno cue");
+      onError(reason instanceof Error ? reason.message : t("Could not add Suno cue"));
     }
   }
 
@@ -1639,12 +1644,12 @@ function SoundBoard({
       const updated = await api.getProject(project.id);
       onProject(updated);
     } catch (reason) {
-      onError(reason instanceof Error ? reason.message : "Could not remove cue");
+      onError(reason instanceof Error ? reason.message : t("Could not remove cue"));
     }
   }
 
   const lineLabel = (lineId: string | null) => {
-    if (!lineId) return "on the timeline";
+    if (!lineId) return t("on the timeline");
     const line = lines.find((item) => item.id === lineId);
     return line ? `${line.speaker}: ${line.text.slice(0, 46)}` : lineId;
   };
@@ -1661,20 +1666,20 @@ function SoundBoard({
           <div>
             <h2 className="panel-title">
               <MusicNotes size={15} weight="fill" />
-              Suno music
+              {t("Suno music")}
             </h2>
             <p className="panel-sub">
               Generate a theme, bed or song through BetterSuno ·{" "}
               {sunoConnected
-                ? "extension connected"
+                ? t("extension connected")
                 : sunoStatus?.ok
-                  ? "extension not connected"
-                  : "bridge offline"}
+                  ? t("extension not connected")
+                  : t("bridge offline")}
             </p>
           </div>
           <div className="panel-actions">
             <span className={`badge ${sunoConnected ? "badge-accent" : ""}`}>
-              {sunoConnected ? "Suno ready" : "Suno offline"}
+              {sunoConnected ? t("Suno ready") : t("Suno offline")}
             </span>
             <button
               type="button"
@@ -1683,7 +1688,7 @@ function SoundBoard({
                 api.sunoStatus().then(setSunoStatus).catch(() => setSunoStatus({ ok: false }))
               }
             >
-              Check
+              {t("Check")}
             </button>
           </div>
         </div>
@@ -1691,16 +1696,16 @@ function SoundBoard({
         <div className="suno-body">
           <div className="suno-form">
             <label className="cue-field">
-              <span>Music prompt</span>
+              <span>{t("Music prompt")}</span>
               <textarea
                 value={sunoPrompt}
                 onChange={(event) => setSunoPrompt(event.target.value)}
-                placeholder="Slow, rain-soaked noir jazz; muted trumpet, brushed drums, no vocals…"
+                placeholder={t("Slow, rain-soaked noir jazz; muted trumpet, brushed drums, no vocals…")}
               />
             </label>
             <div className="suno-inline">
               <label className="cue-field">
-                <span>Title</span>
+                <span>{t("Title")}</span>
                 <input
                   value={sunoTitle}
                   onChange={(event) => setSunoTitle(event.target.value)}
@@ -1708,7 +1713,7 @@ function SoundBoard({
                 />
               </label>
               <label className="cue-field">
-                <span>Duration</span>
+                <span>{t("Duration")}</span>
                 <input
                   type="number"
                   min={10}
@@ -1719,20 +1724,20 @@ function SoundBoard({
                 />
               </label>
               <label className="cue-field">
-                <span>Kind</span>
+                <span>{t("Kind")}</span>
                 <select
                   value={sunoKind}
                   onChange={(event) =>
                     setSunoKind(event.target.value as "instrumental" | "song")
                   }
                 >
-                  <option value="instrumental">instrumental</option>
-                  <option value="song">song</option>
+                  <option value="instrumental">{t("instrumental")}</option>
+                  <option value="song">{t("song")}</option>
                 </select>
               </label>
             </div>
             <label className="cue-field">
-              <span>Style tags</span>
+              <span>{t("Style tags")}</span>
               <input
                 value={sunoTags}
                 onChange={(event) => setSunoTags(event.target.value)}
@@ -1746,11 +1751,11 @@ function SoundBoard({
                 disabled={sunoBusy || !sunoConnected}
               >
                 {sunoBusy ? <span className="spinner" /> : <MusicNotes size={15} weight="fill" />}
-                {sunoBusy ? "Generating…" : "Generate with Suno"}
+                {sunoBusy ? t("Generating…") : t("Generate with Suno")}
               </button>
               {!sunoConnected ? (
                 <span className="render-missing">
-                  start `node suno-bridge/server.mjs` + open suno.com
+                  {t("start `node suno-bridge/server.mjs` + open suno.com")}
                 </span>
               ) : null}
             </div>
@@ -1776,7 +1781,7 @@ function SoundBoard({
             ) : null}
             {project.suno.length === 0 ? (
               <div className="empty-list">
-                No Suno tracks yet. Generate a theme, then add it as music.
+                {t("No Suno tracks yet. Generate a theme, then add it as music.")}
               </div>
             ) : (
               project.suno.map((track) => (
@@ -1794,7 +1799,7 @@ function SoundBoard({
                       className="button button-secondary button-sm"
                       onClick={() => void addSunoCue(track)}
                     >
-                      Add as music cue
+                      {t("Add as music cue")}
                     </button>
                   </div>
                 </div>
@@ -1810,10 +1815,10 @@ function SoundBoard({
           <div>
             <h2 className="panel-title">
               <SpeakerHigh size={15} weight="fill" />
-              SFX library
+              {t("SFX library")}
             </h2>
             <p className="panel-sub">
-              {items.length} results · local folders, no upload needed
+              {items.length} {t("results")} · {t("local folders, no upload needed")}
             </p>
           </div>
           <button
@@ -1829,7 +1834,7 @@ function SoundBoard({
                 .finally(() => setLoading(false));
             }}
           >
-            Rescan
+            {t("Rescan")}
           </button>
         </div>
 
@@ -1838,8 +1843,8 @@ function SoundBoard({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="rain, door, telephone, clock…"
-            aria-label="Search sound effects"
+            placeholder={t("rain, door, telephone, clock…")}
+            aria-label={t("Search sound effects")}
           />
         </div>
 
@@ -1850,7 +1855,7 @@ function SoundBoard({
             </div>
           ) : items.length === 0 ? (
             <div className="empty-list">
-              No matches. Check the SFX roots in settings or upload a file.
+              {t("No matches. Check the SFX roots in settings or upload a file.")}
             </div>
           ) : (
             items.map((item) => (
@@ -1859,7 +1864,7 @@ function SoundBoard({
                   type="button"
                   className="sfx-play"
                   onClick={() => togglePreview(item)}
-                  aria-label={playing === item.id ? "Stop preview" : "Preview sound"}
+                  aria-label={playing === item.id ? t("Stop preview") : t("Preview sound")}
                 >
                   {playing === item.id ? <Pause size={13} weight="fill" /> : <Play size={13} weight="fill" />}
                 </button>
@@ -1874,7 +1879,7 @@ function SoundBoard({
                   className="button button-secondary button-sm"
                   onClick={() => void addCue(item)}
                 >
-                  Add
+                  {t("Add")}
                 </button>
               </div>
             ))
@@ -1887,15 +1892,15 @@ function SoundBoard({
           <div>
             <h2 className="panel-title">
               <MusicNotes size={15} weight="fill" />
-              Cue sheet
+              {t("Cue sheet")}
             </h2>
-            <p className="panel-sub">{project.cues.length} cues · music sits on the timeline, effects on their lines</p>
+            <p className="panel-sub">{project.cues.length} {t("cues")} · {t("music sits on the timeline, effects on their lines")}</p>
           </div>
         </div>
 
         <div className="cue-controls">
           <label className="cue-field">
-            <span>Anchor line</span>
+            <span>{t("Anchor line")}</span>
             <select
               value={anchorLineId}
               onChange={(event) => setAnchorLineId(event.target.value)}
@@ -1909,15 +1914,15 @@ function SoundBoard({
           </label>
           <div className="cue-inline">
             <label className="cue-field">
-              <span>Type</span>
+              <span>{t("Type")}</span>
               <select value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}>
-                <option value="one_shot">one-shot</option>
-                <option value="bed">bed</option>
-                <option value="music">music</option>
+                <option value="one_shot">{t("one-shot")}</option>
+                <option value="bed">{t("bed")}</option>
+                <option value="music">{t("music")}</option>
               </select>
             </label>
             <label className="cue-field">
-              <span>Gain</span>
+              <span>{t("Gain")}</span>
               <input
                 type="number"
                 value={gain}
@@ -1933,19 +1938,19 @@ function SoundBoard({
         <div className="cue-list">
           {project.cues.length === 0 ? (
             <div className="empty-list">
-              Search the library, pick a line, then add a cue.
+              {t("Search the library, pick a line, then add a cue.")}
             </div>
           ) : (
             project.cues.map((cue) => (
               <div className="cue-row" key={cue.id}>
                 <span className={`badge ${cue.kind === "bed" ? "badge-violet" : "badge-accent"}`}>
-                  {cue.kind}
+                  {t(cue.kind)}
                 </span>
                 <div className="cue-body">
                   <strong>{cue.name}</strong>
                   <span>
                     {cue.position_s != null
-                      ? `timeline · ${cue.position_s.toFixed(1)}s${cue.end_s != null ? `–${cue.end_s.toFixed(1)}s` : " → end"}`
+                      ? `${t("timeline")} · ${cue.position_s.toFixed(1)}s${cue.end_s != null ? `–${cue.end_s.toFixed(1)}s` : t(" → end")}`
                       : lineLabel(cue.anchor_line_id)}{" "}
                     · {cue.gain_db} dB
                   </span>
@@ -1954,7 +1959,7 @@ function SoundBoard({
                   type="button"
                   className="button button-icon button-sm"
                   onClick={() => void removeCue(cue.id)}
-                  aria-label="Remove cue"
+                  aria-label={t("Remove cue")}
                 >
                   <Trash size={13} />
                 </button>
@@ -2005,7 +2010,7 @@ function MixBoard({
         master_reverb: { ...reverb, wet, ...patch },
       });
     } catch (reason) {
-      onError(reason instanceof Error ? reason.message : "Could not save reverb settings");
+      onError(reason instanceof Error ? reason.message : t("Could not save reverb settings"));
     }
   };
 
@@ -2022,8 +2027,8 @@ function MixBoard({
       const { ir_path } = await api.uploadIr(project.id, file);
       await patchReverb({ ir_path, enabled: true });
     } catch (reason) {
-      const detail = reason instanceof Error ? reason.message : "upload failed";
-      onError(`Could not upload the impulse response: ${detail}`);
+      const detail = reason instanceof Error ? reason.message : t("upload failed");
+      onError(t("Could not upload the impulse response: {d}", { d: detail }));
     } finally {
       setUploadingIr(false);
     }
@@ -2032,8 +2037,8 @@ function MixBoard({
     <div className="mix-layout">
       <section className="panel mix-hero">
         <div className="mix-hero-copy">
-          <p className="eyebrow">Final master</p>
-          <h2>Put the scene in a room.</h2>
+          <p className="eyebrow">{t("Final master")}</p>
+          <h2>{t("Put the scene in a room.")}</h2>
           <p>
             Dialogue is assembled from the aligned line clips, then beds and
             one-shots are placed, ducked under speech, EQ'd and loudness-normalised.
@@ -2046,16 +2051,16 @@ function MixBoard({
               disabled={busy}
             >
               {busy ? <span className="spinner" /> : <FileAudio size={16} weight="fill" />}
-              {busy ? "Mixing…" : mix ? "Re-render mix" : "Render mix"}
+              {busy ? t("Mixing…") : mix ? t("Re-render mix") : t("Render mix")}
             </button>
             {project.mix_stale && mix && !busy ? (
-              <span className="badge badge-danger" title="Cuts changed since the last mix">
-                mix stale
+              <span className="badge badge-danger" title={t("Cuts changed since the last mix")}>
+                {t("mix stale")}
               </span>
             ) : null}
             {mix ? (
               <button type="button" className="button button-secondary" onClick={onRefresh}>
-                Refresh
+                {t("Refresh")}
               </button>
             ) : null}
           </div>
@@ -2078,31 +2083,31 @@ function MixBoard({
           ) : mix ? (
             <>
               <div className="mix-metric">
-                <span>duration</span>
+                <span>{t("duration")}</span>
                 <strong>{formatDuration(mix.duration_s)}</strong>
               </div>
               <div className="mix-metric">
-                <span>target</span>
+                <span>{t("target")}</span>
                 <strong>{mix.loudness_target}</strong>
               </div>
               <div className="mix-metric">
-                <span>lines</span>
+                <span>{t("lines")}</span>
                 <strong>{mix.line_count}</strong>
               </div>
               <div className="mix-metric">
-                <span>cues</span>
+                <span>{t("cues")}</span>
                 <strong>{mix.cue_count}</strong>
               </div>
               {mix.spatial ? (
                 <div className="mix-metric">
-                  <span>staging</span>
-                  <strong>spatial</strong>
+                  <span>{t("staging")}</span>
+                  <strong>{t("spatial")}</strong>
                 </div>
               ) : null}
             </>
           ) : (
             <div className="empty-list">
-              No master yet. Render the aligned stems, add cues, then mix.
+              {t("No master yet. Render the aligned stems, add cues, then mix.")}
             </div>
           )}
           {job?.status === "failed" ? (
@@ -2117,7 +2122,7 @@ function MixBoard({
             <div>
               <h2 className="panel-title">
                 <FileAudio size={15} weight="fill" />
-                Master
+                {t("Master")}
               </h2>
               <p className="panel-sub">
                 {mix.file} · {mix.loudness_target}
@@ -2137,7 +2142,7 @@ function MixBoard({
                   className="button button-secondary button-sm"
                   href={api.fileUrl(project.id, mix.ambisonic)}
                   download
-                  title="ACN/SN3D Ambisonic master, pre-loudness"
+                  title={t("ACN/SN3D Ambisonic master, pre-loudness")}
                 >
                   <DownloadSimple size={13} />
                   Ambisonic
@@ -2176,7 +2181,7 @@ function MixBoard({
           <div>
             <h2 className="panel-title">
               <Waveform size={15} weight="fill" />
-              Master reverb
+              {t("Master reverb")}
             </h2>
             <p className="panel-note">
               A convolution tail on the finished mix. The room sim only buffers
@@ -2193,7 +2198,7 @@ function MixBoard({
               onChange={(event) => void patchReverb({ enabled: event.target.checked })}
               disabled={!reverb.ir_path}
             />{" "}
-            enable
+            {t("enable")}
           </label>
           <input
             type="file"
@@ -2204,11 +2209,11 @@ function MixBoard({
               // Allow picking the same file again after a failed upload.
               event.target.value = "";
             }}
-            title="Upload an impulse response WAV (capped at 2 s)"
+            title={t("Upload an impulse response WAV (capped at 2 s)")}
           />
           {reverb.ir_path ? <span className="panel-sub">{reverb.ir_path}</span> : null}
           <label className="panel-sub">
-            wet{" "}
+            {t("wet")}{" "}
             <input
               type="range"
               min={0}
@@ -2256,7 +2261,7 @@ export function ProjectPage() {
   }>({ state: "idle", current: null, done: [], failed: [], skipped: [], total: 0 });
   const [errorDialog, setErrorDialog] = useState<{ title: string; body: string } | null>(null);
   const [recheckingCaptcha, setRecheckingCaptcha] = useState(false);
-  // Held here so single renders, "Generate all" and the captcha resume agree.
+  // Held here so single renders, t("Generate all") and the captcha resume agree.
   const [autoExtractVocals, setAutoExtractVocals] = useState(false);
 
   useEffect(() => {
@@ -2314,7 +2319,7 @@ export function ProjectPage() {
       setProject(updated);
       setRawScript(updated.raw_script);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not parse the script");
+      setError(reason instanceof Error ? reason.message : t("Could not parse the script"));
     } finally {
       setParsing(false);
     }
@@ -2336,7 +2341,7 @@ export function ProjectPage() {
       setRawScript(updated.raw_script);
       setActiveStep("script");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "LLM parse failed");
+      setError(reason instanceof Error ? reason.message : t("LLM parse failed"));
     } finally {
       setLlmParsing(false);
     }
@@ -2355,7 +2360,7 @@ export function ProjectPage() {
       setRawScript(updated.raw_script);
       setActiveStep("stems");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not build stems");
+      setError(reason instanceof Error ? reason.message : t("Could not build stems"));
     } finally {
       setBuildingStems(false);
     }
@@ -2368,7 +2373,7 @@ export function ProjectPage() {
       setProject(updated);
       setRawScript(updated.raw_script);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not refresh project");
+      setError(reason instanceof Error ? reason.message : t("Could not refresh project"));
     }
   }, [project]);
 
@@ -2377,13 +2382,13 @@ export function ProjectPage() {
       if (!project) return;
       try {
         const updated = await api.updateProject(project.id, {
-          default_engine: value === "auto" ? "auto" : (value as EngineName),
+          default_engine: value === t("auto") ? "auto" : (value as EngineName),
         });
         setProject(updated);
         setError("");
       } catch (reason) {
         setError(
-          reason instanceof Error ? reason.message : "Could not change engine",
+          reason instanceof Error ? reason.message : t("Could not change engine"),
         );
       }
     },
@@ -2425,7 +2430,7 @@ export function ProjectPage() {
         });
         trackJob(stem.id, job);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not start render");
+        setError(reason instanceof Error ? reason.message : t("Could not start render"));
       }
     },
     [project, trackJob, autoExtractVocals],
@@ -2438,7 +2443,7 @@ export function ProjectPage() {
       const take =
         stem.takes.find((item) => item.selected) ?? stem.takes[0];
       if (!take) {
-        setError("Render the stem first");
+        setError(t("Render the stem first"));
         return;
       }
       try {
@@ -2449,7 +2454,7 @@ export function ProjectPage() {
         });
         trackJob(`${stem.id}:extract`, job);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not start extraction");
+        setError(reason instanceof Error ? reason.message : t("Could not start extraction"));
       }
     },
     [project, trackJob],
@@ -2466,9 +2471,9 @@ export function ProjectPage() {
         );
         if (stem) trackJob(`${stem.id}:extract`, job);
       }
-      if (result.count === 0) setError("No Suno takes need vocal extraction.");
+      if (result.count === 0) setError(t("No Suno takes need vocal extraction."));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not start extraction");
+      setError(reason instanceof Error ? reason.message : t("Could not start extraction"));
     }
   }, [project, trackJob]);
 
@@ -2480,7 +2485,7 @@ export function ProjectPage() {
         const job = await api.importSunoTake(project.id, stem.id, clipId);
         trackJob(`${stem.id}:import`, job);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not import Suno file");
+        setError(reason instanceof Error ? reason.message : t("Could not import Suno file"));
       }
     },
     [project, trackJob],
@@ -2503,7 +2508,7 @@ export function ProjectPage() {
             auto_extract_vocals: autoExtractVocals,
           });
         } catch (reason) {
-          const message = reason instanceof Error ? reason.message : "render failed";
+          const message = reason instanceof Error ? reason.message : t("render failed");
           setBatch((prev) => ({ ...prev, failed: [...prev.failed, { stem, message }] }));
           continue;
         }
@@ -2521,7 +2526,7 @@ export function ProjectPage() {
             state: "paused_captcha",
             failed: [...prev.failed, { stem, message }],
           }));
-          setErrorDialog({ title: `Verification needed · ${stem.speaker}`, body: message });
+          setErrorDialog({ title: t("Verification needed · {name}", { name: stem.speaker }), body: message });
           return;
         }
         setBatch((prev) => ({ ...prev, failed: [...prev.failed, { stem, message }] }));
@@ -2541,7 +2546,7 @@ export function ProjectPage() {
         });
         setProject(updated);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not change reference voice");
+        setError(reason instanceof Error ? reason.message : t("Could not change reference voice"));
       }
     },
     [project],
@@ -2567,7 +2572,7 @@ export function ProjectPage() {
         const updated = await api.updateStem(project.id, stem.id, fields);
         setProject(updated);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not save Suno settings");
+        setError(reason instanceof Error ? reason.message : t("Could not save Suno settings"));
       }
     },
     [project],
@@ -2583,7 +2588,7 @@ export function ProjectPage() {
         const updated = await api.updateStem(project.id, stem.id, { text: next });
         setProject(updated);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not save stem text");
+        setError(reason instanceof Error ? reason.message : t("Could not save stem text"));
       }
     },
     [project],
@@ -2601,7 +2606,7 @@ export function ProjectPage() {
         });
         setProject(updated);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not suggest style tags");
+        setError(reason instanceof Error ? reason.message : t("Could not suggest style tags"));
       }
     },
     [project],
@@ -2617,7 +2622,7 @@ export function ProjectPage() {
         // sheet and skips the realign job.
         if (result.job) trackJob(`${stem.id}:realign`, result.job);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not select take");
+        setError(reason instanceof Error ? reason.message : t("Could not select take"));
       }
     },
     [project, trackJob],
@@ -2639,7 +2644,7 @@ export function ProjectPage() {
         const result = await api.updateAlignment(project.id, stem.id, cuts, rebuildMix);
         setProject(result.project);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not save cuts");
+        setError(reason instanceof Error ? reason.message : t("Could not save cuts"));
         throw reason;
       }
     },
@@ -2658,7 +2663,7 @@ export function ProjectPage() {
         const result = await api.updateAlignmentsBatch(project.id, stems, true);
         setProject(result.project);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not save cuts");
+        setError(reason instanceof Error ? reason.message : t("Could not save cuts"));
         throw reason;
       }
     },
@@ -2676,7 +2681,7 @@ export function ProjectPage() {
         }
         await refreshProject();
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not save cues");
+        setError(reason instanceof Error ? reason.message : t("Could not save cues"));
       }
     },
     [project, refreshProject],
@@ -2689,7 +2694,7 @@ export function ProjectPage() {
         await api.deleteCue(project.id, cue.id);
         await refreshProject();
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not delete cue");
+        setError(reason instanceof Error ? reason.message : t("Could not delete cue"));
       }
     },
     [project, refreshProject],
@@ -2729,7 +2734,7 @@ export function ProjectPage() {
         });
         trackJob(`char:${speaker}`, job);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not design voice");
+        setError(reason instanceof Error ? reason.message : t("Could not design voice"));
       }
     },
     [project, trackJob],
@@ -2769,7 +2774,7 @@ export function ProjectPage() {
       const job = await api.renderMix(project.id);
       trackJob("mix", job);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not start mix");
+      setError(reason instanceof Error ? reason.message : t("Could not start mix"));
     }
   }, [project, trackJob]);
 
@@ -2780,7 +2785,7 @@ export function ProjectPage() {
         const updated = await api.uploadVoiceSample(project.id, speaker, file, name);
         setProject(updated);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not upload voice sample");
+        setError(reason instanceof Error ? reason.message : t("Could not upload voice sample"));
       }
     },
     [project],
@@ -2808,7 +2813,7 @@ export function ProjectPage() {
         });
         setProject(updated);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not set Suno voice");
+        setError(reason instanceof Error ? reason.message : t("Could not set Suno voice"));
       }
     },
     [project],
@@ -2828,8 +2833,8 @@ export function ProjectPage() {
       }
     } catch (reason) {
       setErrorDialog({
-        title: "Verification still blocked",
-        body: reason instanceof Error ? reason.message : "Captcha request failed",
+        title: t("Verification still blocked"),
+        body: reason instanceof Error ? reason.message : t("Captcha request failed"),
       });
     } finally {
       setRecheckingCaptcha(false);
@@ -2850,14 +2855,14 @@ export function ProjectPage() {
 
   async function removeProject() {
     if (!project) return;
-    if (!window.confirm(`Delete “${project.title}”? This removes its project folder.`)) {
+    if (!window.confirm(t("Delete “{title}”? This removes its project folder.", { title: project.title }))) {
       return;
     }
     try {
       await api.deleteProject(project.id);
       navigate("/");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not delete project");
+      setError(reason instanceof Error ? reason.message : t("Could not delete project"));
     }
   }
 
@@ -2876,10 +2881,10 @@ export function ProjectPage() {
       <div className="page">
         <div className="error-banner" role="alert">
           <WarningCircle size={16} weight="fill" />
-          {error || "Project not found"}
+          {error || t("Project not found")}
         </div>
         <Link to="/" className="button button-secondary">
-          Back to projects
+          {t("Back to projects")}
         </Link>
       </div>
     );
@@ -2906,22 +2911,22 @@ export function ProjectPage() {
             <span
               className={`badge ${project.language === "de" ? "badge-violet" : "badge-accent"}`}
             >
-              {project.language === "de" ? "Deutsch" : "English"}
+              {project.language === "de" ? t("Deutsch") : t("English")}
             </span>
             <label
               className="engine-picker"
-              title="Project default engine"
+              title={t("Project default engine")}
               style={{ display: "inline-flex" }}
             >
               <select
                 className="input"
-                value={project.default_engine ?? "auto"}
-                style={{ width: "auto", height: 32, fontSize: 13 }}
+                value={project.default_engine ?? t("auto")}
+                style={{ width: t("auto"), height: 32, fontSize: 13 }}
                 onChange={(event) => void changeProjectEngine(event.target.value)}
-                aria-label="Project default engine"
+                aria-label={t("Project default engine")}
               >
-                <option value="auto">
-                  Auto · {engineLabel(autoEngine(project.language))}
+                <option value={t("auto")}>
+                  {t("Auto")} · {engineLabel(autoEngine(project.language))}
                 </option>
                 {engines
                   .filter(
@@ -2939,7 +2944,7 @@ export function ProjectPage() {
             </label>
           </div>
           <p className="project-sub">
-            {project.id} · updated {new Date(project.updated_at).toLocaleString()}
+            {project.id} · {t("updated")} {new Date(project.updated_at).toLocaleString()}
           </p>
         </div>
         <div className="project-actions">
@@ -2947,8 +2952,8 @@ export function ProjectPage() {
             type="button"
             className="button button-icon"
             onClick={removeProject}
-            aria-label="Delete project"
-            title="Delete project"
+            aria-label={t("Delete project")}
+            title={t("Delete project")}
           >
             <Trash size={16} />
           </button>
@@ -2962,7 +2967,7 @@ export function ProjectPage() {
         </div>
       ) : null}
 
-      <nav className="step-rail" aria-label="Production steps">
+      <nav className="step-rail" aria-label={t("Production steps")}>
         {STEPS.map((step, index) => {
           const Icon = step.icon;
           const available =
@@ -3003,22 +3008,22 @@ export function ProjectPage() {
               title={
                 available
                   ? step.id === "stems" && project.stems.length === 0
-                    ? "Build stems from the parsed script"
+                    ? t("Build stems from the parsed script")
                     : undefined
                   : step.id === "voices"
-                    ? "Parse a script with characters first"
+                    ? t("Parse a script with characters first")
                     : step.id === "stems"
-                      ? "Parse a script with lines first"
+                      ? t("Parse a script with lines first")
                       : step.id === "cut"
-                        ? "Render stems first"
+                        ? t("Render stems first")
                         : step.id === "stage"
-                          ? "Render stems first"
-                          : "Next milestone"
+                          ? t("Render stems first")
+                          : t("Next milestone")
               }
             >
               <span className="step-num">{String(index + 1).padStart(2, "0")}</span>
               <Icon size={14} />
-              {step.label}
+              {t(step.label)}
               {active ? <CaretRight size={12} /> : null}
             </button>
           );
@@ -3030,7 +3035,7 @@ export function ProjectPage() {
           <strong>{project.script.scenes.length}</strong> scenes
         </span>
         <span className="stat">
-          <strong>{lineCount}</strong> lines
+          <strong>{lineCount}</strong> {t("lines")}
         </span>
         <span className="stat">
           <Clock size={12} />
@@ -3066,10 +3071,10 @@ export function ProjectPage() {
             className="button button-secondary"
             onClick={() => void parseWithLLM()}
             disabled={llmParsing || parsing}
-            title="Use the local LLM for speaker attribution and scene parsing"
+            title={t("Use the local LLM for speaker attribution and scene parsing")}
           >
             {llmParsing ? <span className="spinner" /> : <Sparkle size={16} weight="fill" />}
-            {llmParsing ? "LLM parsing…" : "LLM parse"}
+            {llmParsing ? t("LLM parsing…") : t("LLM parse")}
           </button>
           <button
             type="button"
@@ -3078,7 +3083,7 @@ export function ProjectPage() {
             disabled={parsing}
           >
             {parsing ? <span className="spinner" /> : <MagicWand size={16} weight="fill" />}
-            {parsing ? "Parsing…" : "Save & parse"}
+            {parsing ? t("Parsing…") : t("Save & parse")}
           </button>
         </div>
         <section className="panel editor-wrap">
@@ -3086,9 +3091,9 @@ export function ProjectPage() {
             <div>
               <h2 className="panel-title">
                 <FileText size={15} weight="fill" />
-                Source script
+                {t("Source script")}
               </h2>
-              <p className="panel-sub">raw text · dialogue is preserved</p>
+              <p className="panel-sub">{t("raw text · dialogue is preserved")}</p>
             </div>
           </div>
           <textarea
@@ -3096,14 +3101,14 @@ export function ProjectPage() {
             value={rawScript}
             onChange={(event) => setRawScript(event.target.value)}
             spellCheck={false}
-            aria-label="Source script"
+            aria-label={t("Source script")}
           />
           <div className="editor-foot">
             <span>
               {dirty ? <span className="dirty-dot" /> : null}
-              {dirty ? "Unsaved edits" : "Synced"}
+              {dirty ? t("Unsaved edits") : t("Synced")}
             </span>
-            <span>⌘/Ctrl + Enter to parse</span>
+            <span>{t("⌘/Ctrl + Enter to parse")}</span>
           </div>
         </section>
 
@@ -3113,9 +3118,9 @@ export function ProjectPage() {
               <div>
                 <h2 className="panel-title">
                   <Sparkle size={15} weight="fill" />
-                  LLM live output
+                  {t("LLM live output")}
                 </h2>
-                <p className="panel-sub">streaming tokens from the local model</p>
+                <p className="panel-sub">{t("streaming tokens from the local model")}</p>
               </div>
             </div>
             <textarea
@@ -3123,7 +3128,7 @@ export function ProjectPage() {
               value={llmOutput}
               readOnly
               spellCheck={false}
-              aria-label="LLM live output"
+              aria-label={t("LLM live output")}
               style={{ minHeight: 160 }}
             />
           </section>
@@ -3134,10 +3139,10 @@ export function ProjectPage() {
             <div>
               <h2 className="panel-title">
                 <ListChecks size={15} weight="fill" />
-                Parsed script
+                {t("Parsed script")}
               </h2>
               <p className="panel-sub">
-                {lineCount} lines · {report?.unknown_lines ?? 0} unparsed
+                {lineCount} {t("lines")} · {report?.unknown_lines ?? 0} {t("unparsed")}
               </p>
             </div>
             <div className="panel-actions">
@@ -3147,7 +3152,7 @@ export function ProjectPage() {
                 onClick={() => void saveAndParse()}
                 disabled={parsing}
               >
-                Reparse
+                {t("Reparse")}
               </button>
               <button
                 type="button"
@@ -3156,7 +3161,7 @@ export function ProjectPage() {
                 disabled={buildingStems || lineCount === 0}
               >
                 {buildingStems ? <span className="spinner" /> : <UsersThree size={13} />}
-                {buildingStems ? "Building…" : "Stems"}
+                {buildingStems ? t("Building…") : t("Stems")}
               </button>
             </div>
           </div>
@@ -3164,14 +3169,14 @@ export function ProjectPage() {
           <div className="parsed">
             {project.script.scenes.length === 0 ? (
               <div className="empty-list">
-                No scenes yet. Paste a script and press <strong>Save &amp; parse</strong>.
+                {t("No scenes yet. Paste a script and press")} <strong>{t("Save &amp; parse")}</strong>.
               </div>
             ) : (
               project.script.scenes.map((scene) => (
                 <div className="scene-block" key={scene.id}>
                   <div className="scene-head">
                     <span className="scene-number">{String(scene.id).padStart(2, "0")}</span>
-                    <span className="scene-heading">{scene.heading || `Scene ${scene.id}`}</span>
+                    <span className="scene-heading">{scene.heading || t("Scene {n}", { n: scene.id })}</span>
                   </div>
 
                   {scene.stage_directions.length > 0 ? (

@@ -1,0 +1,10 @@
+[
+  {
+    "en": "Click a clip to select it (↑/↓ cycles clips), drag its body to move it, edges to trim, Alt/Ctrl-drag to slip, double-click to edit. With no clip selected, drag on the timeline for a free range — Ctrl+E deletes it and ripples the rest left. Drag a music or bed clip to place it anywhere on the timeline; drag a one-shot to nudge it around its line. Click empty space to seek.",
+    "zh": "点击剪辑选中它(↑/↓ 切换剪辑),拖动主体移动,拖边缘修剪,Alt/Ctrl 拖动滑动,双击编辑。未选中剪辑时,在时间线上拖动可标记自由区间——Ctrl+E 切掉它并将后续左移。拖动音乐或铺底剪辑可放到时间线任意位置;拖动单次音效可在其台词附近微调。点击空白处跳转播放头。"
+  },
+  {
+    "en": "Cuts follow the script order — drag a clip to move it, edges to trim, Alt/Ctrl-drag to slip, double-click to edit. Shift+? lists all keys.",
+    "zh": "剪辑跟随剧本顺序——拖动剪辑移动,拖边缘修剪,Alt/Ctrl 拖动滑动,双击编辑。Shift+? 列出所有按键。"
+  }
+]

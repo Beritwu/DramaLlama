@@ -19,6 +19,7 @@ import type {
   SunoLibraryClip,
   SunoPersona,
 } from "./types";
+import { langHeaders, t } from "./i18n";
 
 const BASE = "/api";
 
@@ -84,6 +85,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...langHeaders(),
       ...(init?.headers ?? {}),
     },
   });
@@ -165,7 +167,7 @@ export const api = {
   ): Promise<Project> => {
     const response = await fetch(`${BASE}/projects/${id}/parse/stream`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...langHeaders() },
       body: JSON.stringify({ method: "llm" }),
     });
     if (!response.ok || !response.body) {
@@ -207,7 +209,7 @@ export const api = {
         }
       }
     }
-    if (!result) throw new Error("LLM parse did not return a result");
+    if (!result) throw new Error(t("LLM parse did not return a result"));
     return result;
   },
   buildStems: (id: string) =>
@@ -379,6 +381,7 @@ export const api = {
     form.append("file", file);
     const response = await fetch(`${BASE}/projects/${projectId}/ir/upload`, {
       method: "POST",
+      headers: langHeaders(),
       body: form,
     });
     if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
@@ -395,7 +398,7 @@ export const api = {
     if (name) form.append("name", name);
     const response = await fetch(
       `${BASE}/projects/${projectId}/characters/${encodeURIComponent(speaker)}/voice-sample`,
-      { method: "POST", body: form },
+      { method: "POST", headers: langHeaders(), body: form },
     );
     if (!response.ok) {
       let detail = `${response.status} ${response.statusText}`;
@@ -436,7 +439,7 @@ export const api = {
     if (input?.makeDefault) form.append("make_default", "true");
     const response = await fetch(
       `${BASE}/projects/${projectId}/characters/${encodeURIComponent(speaker)}/reference/generate`,
-      { method: "POST", body: form },
+      { method: "POST", headers: langHeaders(), body: form },
     );
     if (!response.ok) {
       let detail = `${response.status} ${response.statusText}`;
@@ -626,7 +629,7 @@ export function waitForJob(jobId: string): Promise<Job> {
     setTimeout(() => {
       clearInterval(timer);
       stop();
-      reject(new Error("job did not finish in time"));
+      reject(new Error(t("job did not finish in time")));
     }, 30 * 60 * 1000);
   });
 }

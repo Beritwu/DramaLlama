@@ -1,0 +1,17 @@
+[
+  ["e.key === t(\"Delete\")", "e.key === \"Delete\""],
+  ["<option value=\"bed\">bed</option>", "<option value=\"bed\">{t(\"bed\")}</option>"],
+  ["<option value=\"music\">music</option>", "<option value=\"music\">{t(\"music\")}</option>"],
+  ["                Scene {stem.scene}", "                {t(\"Scene\")} {stem.scene}"],
+  ["{cuts.length}/{stem.line_ids.length} cuts ·{\" \"}", "{cuts.length}/{stem.line_ids.length} {t(\"cuts\")} ·{\" \"}"],
+  ["` · ${stem.takes.length} takes`", "` · ${stem.takes.length} ${t(\"takes\")}`"],
+  ["aria-label={`${stem.speaker} volume`}", "aria-label={t(\"{name} volume\", { name: stem.speaker })}"],
+  ["{lane.label} · {laneSpans.length} cue{laneSpans.length === 1 ? \"\" : \"s\"}", "{t(lane.label)} · {laneSpans.length} {t(laneSpans.length === 1 ? \"cue\" : \"cues\")}"],
+  ["<span className=\"panel-sub\">{lane.hint}</span>", "<span className=\"panel-sub\">{t(lane.hint)}</span>"],
+  ["aria-label={`${selCue.name} gain`}", "aria-label={t(\"{name} gain\", { name: selCue.name })}"],
+  ["flashHint(`Cut ${span.toFixed(2)}s out of the timeline.`);", "flashHint(t(\"Cut {n}s out of the timeline.\", { n: span.toFixed(2) }));"],
+  ["flashHint(`Copied ${clipboardRef.current.length} clip(s) — Ctrl+V pastes them.`);", "flashHint(t(\"Copied {n} clip(s) — Ctrl+V pastes them.\", { n: clipboardRef.current.length }));"],
+  ["? `Save ${dirtyCueIds.length} cue edit${dirtyCueIds.length === 1 ? \"\" : \"s\"} plus cuts`", "? t(\"Save {n} cue edits plus cuts\", { n: dirtyCueIds.length })"],
+  ["`Save all (${dirtyCount})`", "`${t(\"Save all\")} (${dirtyCount})`"],
+  [".toFixed(2)}s on the timeline)", ".toFixed(2)}s {t(\"on the timeline\")})"]
+]
