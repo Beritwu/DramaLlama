@@ -83,6 +83,9 @@ def norm_words(text, fold_umlauts=False):
             text = text.replace(src, dst)
     text = re.sub(r"[^\w' ]+", " ", text, flags=re.UNICODE)
     text = text.replace("_", " ")
+    # CJK scripts carry no spaces; whisper's word timestamps are character-level,
+    # so split script tokens the same way or difflib never matches.
+    text = re.sub(r"([\u3040-\u9fff])", r" \1 ", text)
     return text.split()
 
 
