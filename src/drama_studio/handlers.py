@@ -124,7 +124,7 @@ def _gpu_free_gb() -> float | None:
 
 
 def _require_gpu(engine_name: str) -> None:
-    if engine_name in {"fake", "chatterbox", "suno"}:
+    if engine_name in {"fake", "chatterbox", "suno", "fish"}:
         return
     if engine_name == "cosyvoice" and config.COSYVOICE_BACKEND.lower() == "cpu":
         return
@@ -490,7 +490,7 @@ def generate_reference(job: Job, ctx: JobContext) -> dict[str, Any]:
         raise PermanentJobError(f"character {speaker!r} not found in project")
 
     engine_name = _engine_name(project)
-    if engine_name not in REFERENCE_REQUIRED_ENGINES | {"fake"}:
+    if engine_name not in REFERENCE_REQUIRED_ENGINES | {"fake", "fish"}:
         raise PermanentJobError(
             f"{engine_name} does not use prepared reference voices"
         )
@@ -660,8 +660,8 @@ def render_stem(job: Job, ctx: JobContext) -> dict[str, Any]:
                 f"reference voice for {stem.speaker} has no transcript; "
                 "edit the voice and add the matching text first"
             )
-    elif engine_name == "chatterbox":
-        # Reference clips are optional; the Chatterbox server falls back to its
+    elif engine_name == "chatterbox" or engine_name == "fish":
+        # Reference clips are optional; the server falls back to its
         # configured default voice when no sample is attached.
         if resolved is not None:
             ref_path = resolved.path

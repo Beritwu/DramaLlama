@@ -769,6 +769,18 @@ const zh: Record<string, string> = {
   "Render this stem first.": "先渲染本音轨。",
   "Reverb wet amount (0 dry – 1 full wet)": "混响湿声比例（0 干声 – 1 全湿）",
   "Cut marked range": "切掉标记区间",
+
+  // ---- Fish Audio engine ----
+  "Fish Audio TTS": "Fish Audio 语音",
+  "OpenAI-compatible speech endpoint": "OpenAI 兼容语音端点",
+  "speech model id": "语音模型 ID",
+  "only needed when the proxy requires it": "仅代理要求时需要",
+  "Save Fish settings": "保存 Fish 设置",
+  "Fish settings saved.": "Fish 设置已保存。",
+  "Fish Audio clones from an uploaded sample; Drama 3 handles delivery tags in the text.":
+    "Fish Audio 由上传样本克隆；Drama 3 直接处理文本中的表演标签。",
+  "Fish Audio Drama 3 renders every voice; upload a sample in the Voices step to clone a character.":
+    "Fish Audio Drama 3 负责全部语音；在音色步骤上传样本即可克隆角色。",
 };
 
 function loadLang(): Lang {

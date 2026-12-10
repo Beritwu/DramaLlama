@@ -5,6 +5,7 @@ export type EngineName =
   | "chatterbox"
   | "cosyvoice"
   | "fake"
+  | "fish"
   | "suno";
 
 export interface Character {

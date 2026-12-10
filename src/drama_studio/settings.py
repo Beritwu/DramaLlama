@@ -220,3 +220,95 @@ def write_llm(patch: dict[str, Any]) -> tuple[LlmSettings, dict[str, str]]:
         json.dumps(raw, indent=2) + "\n", encoding="utf-8"
     )
     return resolve_llm()
+
+
+class FishSettings(BaseModel):
+    base_url: str = "http://127.0.0.1:18081/v1"
+    api_key: str = "sk-infernix-UG3RyQa8gStUP736yl8yYj4i1jxm1F1w"
+    model: str = "fishaudio/drama-3"
+
+
+_FISH_ENV_NAMES = {
+    "base_url": ("DRAMA_LLAMA_FISH_URL", "DRAMA_STUDIO_FISH_URL"),
+    "api_key": ("DRAMA_LLAMA_FISH_API_KEY", "DRAMA_STUDIO_FISH_API_KEY"),
+    "model": ("DRAMA_LLAMA_FISH_MODEL", "DRAMA_STUDIO_FISH_MODEL"),
+}
+
+_FISH_DEFAULTS = {
+    "base_url": FishSettings.model_fields["base_url"].default,
+    "api_key": FishSettings.model_fields["api_key"].default,
+    "model": FishSettings.model_fields["model"].default,
+}
+
+
+def _fish_env_value(key: str) -> str | None:
+    for name in _FISH_ENV_NAMES[key]:
+        value = os.environ.get(name)
+        if value:
+            return value
+    return None
+
+
+def resolve_fish() -> tuple[FishSettings, dict[str, str]]:
+    """Effective Fish Audio settings plus per-key source."""
+    file_fish = _file_section("fish")
+    values: dict[str, Any] = {}
+    sources: dict[str, str] = {}
+    for key in ("base_url", "api_key", "model"):
+        valid = _valid_file_value(key, file_fish.get(key))
+        if valid is not None:
+            values[key] = valid
+            sources[key] = "file"
+            continue
+        env_value = _fish_env_value(key)
+        if env_value is not None:
+            values[key] = env_value
+            sources[key] = "env"
+        else:
+            values[key] = _FISH_DEFAULTS[key]
+            sources[key] = "default"
+    return FishSettings(**values), sources
+
+
+def write_fish(patch: dict[str, Any]) -> tuple[FishSettings, dict[str, str]]:
+    """Merge a validated partial Fish update into the settings file."""
+    allowed = {"base_url", "api_key", "model"}
+    unknown = set(patch) - allowed
+    if unknown:
+        raise ValueError(f"unknown Fish settings: {sorted(unknown)}")
+    clean: dict[str, str] = {}
+    for key, value in patch.items():
+        if value is None:
+            continue
+        if not isinstance(value, str):
+            raise ValueError(f"Fish {key} must be a string")
+        clean[key] = value
+    try:
+        raw = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raw = {}
+    except (OSError, ValueError):
+        raw = {}
+    section = raw.get("fish")
+    if not isinstance(section, dict):
+        section = {}
+    for key, value in clean.items():
+        if key == "api_key" and value == "":
+            section.pop("api_key", None)
+        else:
+            section[key] = value
+    raw["fish"] = section
+    SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SETTINGS_PATH.write_text(
+        json.dumps(raw, indent=2) + "\n", encoding="utf-8"
+    )
+    return resolve_fish()
+
+
+def _file_section(name: str) -> dict[str, Any]:
+    try:
+        raw = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    section = raw.get(name) if isinstance(raw, dict) else None
+    return section if isinstance(section, dict) else {}

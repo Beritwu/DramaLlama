@@ -15,6 +15,11 @@ function sourceLabel(source: string | undefined): string {
 export function SettingsPage() {
   const [config, setConfig] = useState<LlmConfig | null>(null);
   const [sunoPlan, setSunoPlan] = useState<"free" | "pro">("free");
+  const [fishUrl, setFishUrl] = useState("");
+  const [fishModel, setFishModel] = useState("");
+  const [fishKey, setFishKey] = useState("");
+  const [fishKeyConfigured, setFishKeyConfigured] = useState(false);
+  const [savingFish, setSavingFish] = useState(false);
   const [theme, setTheme] = useState<Theme>(() => getTheme());
   const [savingPlan, setSavingPlan] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -46,6 +51,11 @@ export function SettingsPage() {
         if (!active) return;
         setConfig(cfg.llm);
         if (cfg.suno) setSunoPlan(cfg.suno.plan);
+        if (cfg.fish) {
+          setFishUrl(cfg.fish.base_url);
+          setFishModel(cfg.fish.model);
+          setFishKeyConfigured(cfg.fish.apiKeyConfigured);
+        }
         setProtocol(cfg.llm.api);
         setUrl(cfg.llm.url);
         setModel(cfg.llm.model);
@@ -445,6 +455,87 @@ export function SettingsPage() {
             <div className="hero-actions">
               <button type="submit" className="button button-primary" disabled={savingPlan}>
                 {savingPlan ? t("Saving…") : t("Save plan")}
+              </button>
+            </div>
+          </form>
+
+          <form
+            className="form-card"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setSavingFish(true);
+              api
+                .updateConfig(
+                  null,
+                  null,
+                  {
+                    base_url: fishUrl.trim(),
+                    model: fishModel.trim(),
+                    ...(fishKey ? { api_key: fishKey } : {}),
+                  },
+                )
+                .then((cfg) => {
+                  if (cfg.fish) {
+                    setFishUrl(cfg.fish.base_url);
+                    setFishModel(cfg.fish.model);
+                    setFishKeyConfigured(cfg.fish.apiKeyConfigured);
+                  }
+                  setFishKey("");
+                  setNotice(t("Fish settings saved."));
+                })
+                .catch((reason: Error) => setError(reason.message))
+                .finally(() => setSavingFish(false));
+            }}
+          >
+            <div className="field">
+              <span className="label">
+                {t("Fish Audio TTS")} <span>{t("OpenAI-compatible speech endpoint")}</span>
+              </span>
+              <input
+                className="input"
+                value={fishUrl}
+                onChange={(event) => setFishUrl(event.target.value)}
+                placeholder="http://127.0.0.1:18081/v1"
+                spellCheck={false}
+              />
+            </div>
+            <div className="field">
+              <span className="label">
+                {t("Model")} <span>{t("speech model id")}</span>
+              </span>
+              <input
+                className="input"
+                value={fishModel}
+                onChange={(event) => setFishModel(event.target.value)}
+                placeholder="fishaudio/drama-3"
+                spellCheck={false}
+              />
+            </div>
+            <div className="field">
+              <span className="label">
+                {t("API key")}{" "}
+                <span>
+                  {fishKeyConfigured ? t("saved · hidden") : t("only needed when the proxy requires it")}
+                </span>
+              </span>
+              <input
+                className="input"
+                type="password"
+                value={fishKey}
+                onChange={(event) => setFishKey(event.target.value)}
+                placeholder="sk-…"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </div>
+            <span className="panel-sub">
+              {t(
+                "Fish Audio Drama 3 renders every voice; upload a sample in the Voices step to clone a character.",
+              )}
+            </span>
+            <div className="hero-actions">
+              <button type="submit" className="button button-primary" disabled={savingFish}>
+                {savingFish ? t("Saving…") : t("Save Fish settings")}
               </button>
             </div>
           </form>

@@ -384,6 +384,7 @@ export function VoiceStudio({
   // Reference clip plus transcript, prepared from an uploaded sample.
   const canGenerate = canDesign || isCosyVoice;
   const isChatterbox = engine === "chatterbox";
+  const isFish = engine === "fish";
   const references = useMemo(
     () => character?.references ?? [],
     [character?.references],
@@ -570,11 +571,15 @@ export function VoiceStudio({
               <SpeakerHigh size={16} weight="fill" /> {t("Voices for {name}", { name: character.name })}
             </h2>
             <p className="panel-note">
-              {canGenerate
-                ? t("{engine} clones from a 6–11 s clip plus its exact transcript.", { engine: isCosyVoice ? "CosyVoice" : "Breeze" })
-                : isChatterbox
-                  ? t("Chatterbox clones directly from an uploaded sample; no transcript is needed.")
-                  : t("Manage this character's reference voices.")}
+              {isFish
+                ? t(
+                    "Fish Audio clones from an uploaded sample; Drama 3 handles delivery tags in the text.",
+                  )
+                : canGenerate
+                  ? t("{engine} clones from a 6–11 s clip plus its exact transcript.", { engine: isCosyVoice ? "CosyVoice" : "Breeze" })
+                  : isChatterbox
+                    ? t("Chatterbox clones directly from an uploaded sample; no transcript is needed.")
+                    : t("Manage this character's reference voices.")}
             </p>
           </div>
         </div>
@@ -964,7 +969,7 @@ export function VoiceStudio({
                 ) : null}
               </>
             ) : null}
-            {isChatterbox ? (
+            {isChatterbox || isFish ? (
               <label className="button button-secondary button-sm voice-file">
                 <FileAudio size={14} /> {t("Upload raw sample")}
                 <input
