@@ -6,6 +6,7 @@ const ENGINE_LABELS: Record<string, string> = {
   "breeze-de": "Breeze-DE",
   chatterbox: "Chatterbox",
   cosyvoice: "CosyVoice",
+  fish: "Fish Audio",
   suno: "Suno",
   fake: "Fake",
 };

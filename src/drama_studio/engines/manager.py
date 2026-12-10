@@ -8,6 +8,7 @@ from .breeze_de import BreezeDeEngine
 from .chatterbox import ChatterboxEngine
 from .cosyvoice import CosyVoiceEngine
 from .fake import FakeEngine
+from .fish import FishEngine
 from .suno import SunoEngine
 
 ENGINES: dict[str, Callable[[], TTSEngine]] = {
@@ -16,6 +17,7 @@ ENGINES: dict[str, Callable[[], TTSEngine]] = {
     "breeze-de": BreezeDeEngine,
     "chatterbox": ChatterboxEngine,
     "cosyvoice": CosyVoiceEngine,
+    "fish": FishEngine,
     "suno": SunoEngine,
 }
 

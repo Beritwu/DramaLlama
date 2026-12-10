@@ -6,7 +6,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 Language = Literal["en", "de"]
-EngineName = Literal["breeze", "breeze-de", "chatterbox", "cosyvoice", "fake", "suno"]
+EngineName = Literal["breeze", "breeze-de", "chatterbox", "cosyvoice", "fake", "fish", "suno"]
 JobStatus = Literal["queued", "running", "succeeded", "failed", "cancelled"]
 VoiceMode = Literal["reference", "preset"]
 

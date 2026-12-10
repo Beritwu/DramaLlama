@@ -65,7 +65,15 @@ from .models import (
     StageRoom,
     utcnow,
 )
-from .settings import preview_llm, resolve_llm, resolve_suno, write_llm, write_suno
+from .settings import (
+    preview_llm,
+    resolve_fish,
+    resolve_llm,
+    resolve_suno,
+    write_fish,
+    write_llm,
+    write_suno,
+)
 from .sfx import SfxLibrary
 from .stems import build_stems
 from .store import ProjectStore, slugify
@@ -304,6 +312,7 @@ class LlmUpdate(BaseModel):
 class ConfigUpdate(BaseModel):
     llm: LlmUpdate | None = None
     suno: dict[str, str] | None = None
+    fish: dict[str, str] | None = None
 
 
 def _speaker_windows(
@@ -469,6 +478,16 @@ def create_app(
                 "sources": sources,
             },
             "suno": suno_block(),
+            "fish": fish_block(),
+        }
+
+    def fish_block() -> dict[str, Any]:
+        settings, sources = resolve_fish()
+        return {
+            "base_url": settings.base_url,
+            "model": settings.model,
+            "apiKeyConfigured": bool(settings.api_key),
+            "sources": sources,
         }
 
     def suno_block() -> dict[str, Any]:
@@ -494,6 +513,8 @@ def create_app(
                 write_llm(patch)
             if body.suno is not None:
                 write_suno(body.suno)
+            if body.fish is not None:
+                write_fish(body.fish)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
         if patch:

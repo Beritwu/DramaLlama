@@ -801,6 +801,7 @@ function CastPanel({
             const isSuno = engine === "suno";
             const isChatterbox = engine === "chatterbox";
             const isCosyVoice = engine === "cosyvoice";
+            const isFish = engine === "fish";
             const isBreeze =
               engine === "breeze" || engine === "breeze-de" || engine === "fake";
             return (
@@ -814,7 +815,7 @@ function CastPanel({
                     {t("{n} lines", { n: character.count })} ·{" "}
                     {isSuno
                       ? t("Suno voice")
-                      : isChatterbox || isCosyVoice
+                      : isChatterbox || isCosyVoice || isFish
                         ? `${engineLabel(engine)} ${t("clone")}`
                         : `${engineLabel(engine)} ${t("reference")}`}
                   </p>
@@ -825,7 +826,7 @@ function CastPanel({
                     {character.ref_file ? (
                       <span className="badge">{t("voice sample ready")}</span>
                     ) : null}
-                    {!character.ref_file && isChatterbox ? (
+                    {!character.ref_file && (isChatterbox || isFish) ? (
                       <label className="button button-secondary button-sm cast-upload">
                         <Waveform size={12} />
                         {t("Upload voice")}
@@ -839,7 +840,7 @@ function CastPanel({
                         />
                       </label>
                     ) : null}
-                    {character.ref_file && isChatterbox ? (
+                    {character.ref_file && (isChatterbox || isFish) ? (
                       <label className="button button-ghost button-sm cast-upload">
                         <Waveform size={12} />
                         {t("Upload voice")}
@@ -890,7 +891,7 @@ function CastPanel({
                         {t("Add voice")}
                       </button>
                     ) : null}
-                    {isBreeze || isChatterbox || isCosyVoice ? (
+                    {isBreeze || isChatterbox || isCosyVoice || isFish ? (
                       <button
                         type="button"
                         className="button button-ghost button-sm"

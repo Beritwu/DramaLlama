@@ -549,9 +549,16 @@ export const api = {
   projectJobs: (projectId: string) =>
     request<Job[]>(`/projects/${projectId}/jobs`),
   getConfig: () =>
-    request<{ llm: LlmConfig; suno?: { plan: "free" | "pro"; sources: Record<string, string> } }>(
-      "/config",
-    ),
+    request<{
+      llm: LlmConfig;
+      suno?: { plan: "free" | "pro"; sources: Record<string, string> };
+      fish?: {
+        base_url: string;
+        model: string;
+        apiKeyConfigured: boolean;
+        sources: Record<string, string>;
+      };
+    }>("/config"),
   updateConfig: (
     llm: {
       api?: string;
@@ -559,11 +566,29 @@ export const api = {
       model?: string;
       api_key?: string | null;
     } | null,
-    suno?: { plan: "free" | "pro" },
+    suno?: { plan: "free" | "pro" } | null,
+    fish?: {
+      base_url?: string;
+      model?: string;
+      api_key?: string | null;
+    } | null,
   ) =>
-    request<{ llm: LlmConfig; suno?: { plan: "free" | "pro" } }>("/config", {
+    request<{
+      llm: LlmConfig;
+      suno?: { plan: "free" | "pro" };
+      fish?: {
+        base_url: string;
+        model: string;
+        apiKeyConfigured: boolean;
+        sources: Record<string, string>;
+      };
+    }>("/config", {
       method: "PUT",
-      body: JSON.stringify({ ...(llm ? { llm } : {}), ...(suno ? { suno } : {}) }),
+      body: JSON.stringify({
+        ...(llm ? { llm } : {}),
+        ...(suno ? { suno } : {}),
+        ...(fish ? { fish } : {}),
+      }),
     }),
   testConfig: (llm?: {
     api?: string;
