@@ -7,6 +7,7 @@ import sys
 import tempfile
 import time
 import uuid
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -259,6 +260,31 @@ def _save_character(project_id: str, speaker: str, mutate) -> Project:
     if character is not None:
         mutate(character)
     return _STORE.save(fresh)
+
+
+def _alignment_fresh_for_take(
+    alignment: AlignmentResult, stem: Stem, directory: Path
+) -> bool:
+    """True when the alignment was computed after the take it names was written.
+
+    A re-render can keep the take id, so without this check a stale alignment
+    (computed against previous audio) is silently preserved forever. The take
+    is resolved through the alignment's own take ids: appended takes and user
+    trims on other takes still preserve the alignment.
+    """
+    take_id = alignment.lines[0].take_id if alignment.lines else None
+    take = next((item for item in stem.takes if item.id == take_id), None)
+    if take is None:
+        return False
+    try:
+        mtime = datetime.fromtimestamp(
+            (directory / take.file).stat().st_mtime, tz=timezone.utc
+        )
+    except OSError:
+        # Take file absent (fake managers, legacy takes): nothing proves the
+        # alignment is stale, so preserve it as before.
+        return True
+    return alignment.created_at >= mtime
 
 
 def _cosyvoice_segments(
@@ -788,6 +814,7 @@ def render_stem(job: Job, ctx: JobContext) -> dict[str, Any]:
         and selected is not None
         and existing_alignment is not None
         and bool(existing_alignment.lines)
+        and _alignment_fresh_for_take(existing_alignment, stem, directory)
     )
     if preserved_alignment:
         alignment = existing_alignment
