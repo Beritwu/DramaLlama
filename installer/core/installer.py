@@ -159,6 +159,14 @@ def run_install(
     save_state(paths, state)
 
     steps = build_steps(selection, pins, system)
+    stepped = {step.component for step in steps}
+    for component in selection.components:
+        if component not in stepped:
+            # Config-only components (fish-audio points at a remote endpoint)
+            # have no download step: they are available as soon as the payload
+            # is installed, so mark them instead of leaving "pending" forever.
+            set_component(state, component, "installed")
+    save_state(paths, state)
     warnings_by_step: list[str] = list(warnings)
     breeze_de_cpu = bool(state.get("breeze_de_cpu", False))
     cosyvoice_cpu = bool(state.get("cosyvoice_cpu", False))
