@@ -7,6 +7,7 @@ installer core importable and testable on machines without PySide6.
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
     QCheckBox,
+    QComboBox,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -53,6 +55,8 @@ from ..core.plan import (
 )
 from ..core.state import installed_prefix, load_state
 from ..core.util import InstallerError, human_bytes, is_windows
+from .i18n import get_lang, set_lang, t
+from .i18n import t
 from .worker import CallableWorker, InstallWorker, UninstallWorker
 
 PAGE_WELCOME = 1
@@ -128,28 +132,38 @@ class WelcomePage(QWizardPage):
     def __init__(self, wizard: Wizard) -> None:
         super().__init__()
         self.wizard_ref = wizard
-        self.setTitle("Welcome")
+        self.setTitle(t("Welcome"))
         layout = QVBoxLayout(self)
         layout.addLayout(
             _heading(
-                "Install Drama Llama",
-                "A local-first audio drama studio. This wizard installs a "
-                "self-contained, per-user copy and can add the Breeze and "
-                "Chatterbox voice engines.",
+                t("Install Drama Llama"),
+                t("A local-first audio drama studio. This wizard installs a self-contained, per-user copy and can add the Breeze and Chatterbox voice engines."),
             )
         )
         self.summary = QLabel()
         self.summary.setWordWrap(True)
         layout.addWidget(self.summary)
 
+        lang_row = QHBoxLayout()
+        lang_label = QLabel(t("Interface language"))
+        lang_row.addWidget(lang_label)
+        self.lang_combo = QComboBox()
+        self.lang_combo.addItem("English", "en")
+        self.lang_combo.addItem("中文", "zh")
+        self.lang_combo.setCurrentIndex(0 if get_lang() == "en" else 1)
+        self.lang_combo.currentIndexChanged.connect(self._language_changed)
+        lang_row.addWidget(self.lang_combo)
+        lang_row.addStretch(1)
+        layout.insertLayout(0, lang_row)
+
         self.choice = QButtonGroup(self)
-        self.install_radio = QRadioButton("Install or update Drama Llama")
+        self.install_radio = QRadioButton(t("Install or update Drama Llama"))
         self.choice.addButton(self.install_radio, 1)
         layout.addWidget(self.install_radio)
-        self.repair_radio = QRadioButton("Repair the existing installation")
+        self.repair_radio = QRadioButton(t("Repair the existing installation"))
         self.choice.addButton(self.repair_radio, 2)
         layout.addWidget(self.repair_radio)
-        self.uninstall_radio = QRadioButton("Uninstall Drama Llama")
+        self.uninstall_radio = QRadioButton(t("Uninstall Drama Llama"))
         self.choice.addButton(self.uninstall_radio, 3)
         layout.addWidget(self.uninstall_radio)
         self.install_radio.setChecked(True)
@@ -160,10 +174,7 @@ class WelcomePage(QWizardPage):
         layout.addStretch(1)
 
         details = QLabel(
-            "Nothing is installed system-wide. The app lives in your user data "
-            "directory and projects are stored inside it. Administrator rights "
-            "are only requested if you ask the wizard to install Docker for "
-            "Chatterbox, or the Vulkan loader for Breeze German."
+            t("Nothing is installed system-wide. The app lives in your user data directory and projects are stored inside it. Administrator rights are only requested if you ask the wizard to install Docker for Chatterbox, or the Vulkan loader for Breeze German.")
         )
         details.setWordWrap(True)
         layout.addWidget(details)
@@ -174,15 +185,14 @@ class WelcomePage(QWizardPage):
         self.repair_radio.setVisible(has_install)
         self.uninstall_radio.setVisible(has_install)
         self.summary.setText(
-            f"Existing install found at <code>{self.wizard_ref.installed_prefix()}</code>"
+            t("Existing install found at <code>{prefix}</code>", prefix=self.wizard_ref.installed_prefix())
             if has_install
-            else "No existing Drama Llama installation was found."
+            else t("No existing Drama Llama installation was found.")
         )
         if has_install:
-            self.install_radio.setText("Update or reinstall Drama Llama")
+            self.install_radio.setText(t("Update or reinstall Drama Llama"))
         self.note.setText(
-            "Updating is safe: the wizard re-checks files, keeps your projects "
-            "and only re-downloads what is missing."
+            t("Updating is safe: the wizard re-checks files, keeps your projects and only re-downloads what is missing.")
         )
         self.choice.setExclusive(True)
 
@@ -193,34 +203,38 @@ class WelcomePage(QWizardPage):
             return "repair"
         return "install"
 
+    def _language_changed(self, index: int) -> None:
+        """Persist the choice and relaunch so every widget re-renders."""
+        set_lang(str(self.lang_combo.itemData(index)))
+        os.execv(sys.executable, [sys.executable, *sys.argv])
+
 
 class DetectPage(QWizardPage):
     def __init__(self, wizard: Wizard) -> None:
         super().__init__()
         self.wizard_ref = wizard
-        self.setTitle("This machine")
+        self.setTitle(t("This machine"))
         layout = QVBoxLayout(self)
         layout.addLayout(
             _heading(
-                "Check what the installer found",
-                "The installer picks the right PyTorch build and warns about "
-                "missing GPU or service prerequisites.",
+                t("Check what the installer found"),
+                t("The installer picks the right PyTorch build and warns about missing GPU or service prerequisites."),
             )
         )
         self.table = QFormLayout()
         self.labels: dict[str, QLabel] = {}
         for key, _value in summary_lines(_placeholder_system()):
-            label = QLabel("detecting…")
+            label = QLabel(t("detecting…"))
             label.setWordWrap(True)
             self.labels[key] = label
             self.table.addRow(f"{key}:", label)
         layout.addLayout(self.table)
 
-        device_box = QGroupBox("GPU acceleration")
+        device_box = QGroupBox(t("GPU acceleration"))
         device_layout = QVBoxLayout(device_box)
-        self.auto_radio = QRadioButton("Automatic (use the GPU when one is available)")
-        self.gpu_radio = QRadioButton("Force GPU (CUDA wheels)")
-        self.cpu_radio = QRadioButton("CPU only")
+        self.auto_radio = QRadioButton(t("Automatic (use the GPU when one is available)"))
+        self.gpu_radio = QRadioButton(t("Force GPU (CUDA wheels)"))
+        self.cpu_radio = QRadioButton(t("CPU only"))
         self.devices = QButtonGroup(self)
         for index, radio in enumerate((self.auto_radio, self.gpu_radio, self.cpu_radio)):
             self.devices.addButton(radio, index)
@@ -233,7 +247,7 @@ class DetectPage(QWizardPage):
         layout.addWidget(self.warning)
 
         row = QHBoxLayout()
-        self.refresh_button = QPushButton("Detect again")
+        self.refresh_button = QPushButton(t("Detect again"))
         self.refresh_button.clicked.connect(self.detect)
         row.addWidget(self.refresh_button)
         row.addStretch(1)
@@ -258,7 +272,7 @@ class DetectPage(QWizardPage):
         if self._thread is not None:
             return
         self.refresh_button.setEnabled(False)
-        self.warning.setText("Detecting hardware and services…")
+        self.warning.setText(t("Detecting hardware and services…"))
         self._thread = QThread(self)
         self._worker = CallableWorker(lambda: detect_system(self.wizard_ref.args.prefix))
         self._worker.moveToThread(self._thread)
@@ -291,24 +305,24 @@ class DetectPage(QWizardPage):
             return
         self.gpu_radio.setEnabled(system.has_gpu)
         if not system.has_gpu:
-            self.auto_radio.setText("No NVIDIA GPU detected — CPU only")
+            self.auto_radio.setText(t("No NVIDIA GPU detected — CPU only"))
             if self.gpu_radio.isChecked():
                 self.auto_radio.setChecked(True)
         else:
-            self.auto_radio.setText("Automatic (use the GPU when one is available)")
+            self.auto_radio.setText(t("Automatic (use the GPU when one is available)"))
         notes = []
         if not system.has_gpu:
-            notes.append("No NVIDIA GPU: voices will run on CPU where supported.")
+            notes.append(t("No NVIDIA GPU: voices will run on CPU where supported."))
         if not system.vulkan:
-            notes.append("Vulkan is not available; Breeze German will use its CPU backend.")
+            notes.append(t("Vulkan is not available; Breeze German will use its CPU backend."))
         if system.docker is None:
-            notes.append("Docker is not installed; Chatterbox needs it.")
+            notes.append(t("Docker is not installed; Chatterbox needs it."))
         elif not system.docker_daemon:
-            notes.append("Docker is installed but not running; start it before using Chatterbox.")
+            notes.append(t("Docker is installed but not running; start it before using Chatterbox."))
         self.warning.setText(" ".join(notes))
 
     def _detection_failed(self, message: str) -> None:
-        self.warning.setText(f"Detection failed: {message}")
+        self.warning.setText(t("Detection failed: {message}", message=message))
         self.wizard_ref.system = _placeholder_system()
         self._detected = True
         self.completeChanged.emit()
@@ -339,7 +353,7 @@ class ComponentsPage(QWizardPage):
     def __init__(self, wizard: Wizard) -> None:
         super().__init__()
         self.wizard_ref = wizard
-        self.setTitle("Components")
+        self.setTitle(t("Components"))
         # The option rows are taller than the wizard's page area at small
         # window sizes and large fonts. Without the scroll area Qt would
         # squeeze the group boxes below their minimum height, drawing the
@@ -364,16 +378,14 @@ class ComponentsPage(QWizardPage):
         outer.addWidget(scroll)
         layout.addLayout(
             _heading(
-                "Choose the optional voice engines",
-                "The core is always installed. Everything here can be added "
-                "later by running the installer again.",
+                t("Choose the optional voice engines"),
+                t("The core is always installed. Everything here can be added later by running the installer again."),
             )
         )
-        self.core_box = QGroupBox("Drama Llama core (required)")
+        self.core_box = QGroupBox(t("Drama Llama core (required)"))
         core_layout = QVBoxLayout(self.core_box)
         core_label = QLabel(
-            "App, web UI, Python and Node runtimes, PyTorch, Whisper large-v3 "
-            "alignment, ffmpeg and the Suno bridge."
+            t("App, web UI, Python and Node runtimes, PyTorch, Whisper large-v3 alignment, ffmpeg and the Suno bridge.")
         )
         core_label.setWordWrap(True)
         core_layout.addWidget(core_label)
@@ -381,43 +393,34 @@ class ComponentsPage(QWizardPage):
 
         self.breeze_en = self._option(
             layout,
-            "Breeze English (Breeze TTS 2)",
-            "Voice design and reference cloning for English. Downloads the "
-            "7.2 GiB checkpoint. Needs CUDA for practical speeds; CPU works "
-            "but is very slow.",
+            t("Breeze English (Breeze TTS 2)"),
+            t("Voice design and reference cloning for English. Downloads the 7.2 GiB checkpoint. Needs CUDA for practical speeds; CPU works but is very slow."),
         )
         self.breeze_de = self._option(
             layout,
-            "Breeze German (Articulatio-DE)",
-            "German Breeze sidecar with the Articulatio-DE Q8_0 GGUF. Runs on "
-            "Vulkan, or on CPU when no Vulkan loader is available.",
+            t("Breeze German (Articulatio-DE)"),
+            t("German Breeze sidecar with the Articulatio-DE Q8_0 GGUF. Runs on Vulkan, or on CPU when no Vulkan loader is available."),
         )
         self.chatterbox = self._option(
             layout,
-            "Chatterbox (Docker)",
-            "Multilingual voice cloning in Docker. Uses the NVIDIA image when "
-            "CUDA is available, otherwise the smaller CPU image.",
+            t("Chatterbox (Docker)"),
+            t("Multilingual voice cloning in Docker. Uses the NVIDIA image when CUDA is available, otherwise the smaller CPU image."),
         )
 
         self.cosyvoice = self._option(
             layout,
-            "CosyVoice 3",
-            "German and English voice cloning that follows line directions. "
-            "About 2 GB; already installed models and libraries are reused. "
-            "Runs on Vulkan or CPU.",
+            t("CosyVoice 3"),
+            t("German and English voice cloning that follows line directions. About 2 GB; already installed models and libraries are reused. Runs on Vulkan or CPU."),
         )
 
         self.fish = self._option(
             layout,
-            "Fish Audio Drama 3 (cloud)",
-            "Remote multilingual TTS, Chinese included, through an "
-            "OpenAI-compatible speech endpoint. Downloads nothing; point the "
-            "engine at your Fish Audio / Drama 3 server in Settings after "
-            "installing.",
+            t("Fish Audio Drama 3 (cloud)"),
+            t("Remote multilingual TTS, Chinese included, through an OpenAI-compatible speech endpoint. Downloads nothing; point the engine at your Fish Audio / Drama 3 server in Settings after installing."),
         )
 
         self.allow_docker = QCheckBox(
-            "Allow the wizard to request administrator permission to install Docker"
+            t("Allow the wizard to request administrator permission to install Docker")
         )
         self.allow_docker.setVisible(False)
         layout.addWidget(self.allow_docker)
@@ -437,7 +440,7 @@ class ComponentsPage(QWizardPage):
         label = QLabel(description)
         label.setWordWrap(True)
         inner.addWidget(label)
-        checkbox = QCheckBox("Install this component")
+        checkbox = QCheckBox(t("Install this component"))
         inner.addWidget(checkbox)
         layout.addWidget(box)
         return checkbox
@@ -487,18 +490,18 @@ class ComponentsPage(QWizardPage):
             download = download_estimate(selection, self.wizard_ref.pins, system)
             installed = installed_estimate(selection, self.wizard_ref.pins, system)
         except InstallerError as exc:
-            self.estimate.setText(f"<b>{exc}</b>")
+            self.estimate.setText(t("<b>{exc}</b>", exc=str(exc)))
             return
         parts = [
-            f"<b>{device.upper()}</b> install",
-            f"download about <b>{human_bytes(download)}</b>",
-            f"on disk about <b>{human_bytes(installed)}</b>",
+            t("<b>{device}</b> install", device=device.upper()),
+            t("download about <b>{size}</b>", size=human_bytes(download)),
+            t("on disk about <b>{size}</b>", size=human_bytes(installed)),
         ]
         if system.disk_free_gb:
-            parts.append(f"{system.disk_free_gb:.1f} GiB free")
+            parts.append(t("{free} GiB free", free=f"{system.disk_free_gb:.1f}"))
         if device == "cpu" and self.breeze_en.isChecked():
             parts.append(
-                "<span style='color:#b45309'>Breeze English on CPU is very slow.</span>"
+                t("<span style='color:#b45309'>Breeze English on CPU is very slow.</span>")
             )
         self.estimate.setText(" · ".join(parts))
 
@@ -510,33 +513,32 @@ class LocationPage(QWizardPage):
     def __init__(self, wizard: Wizard) -> None:
         super().__init__()
         self.wizard_ref = wizard
-        self.setTitle("Install location")
+        self.setTitle(t("Install location"))
         layout = QVBoxLayout(self)
         layout.addLayout(
             _heading(
-                "Where should Drama Llama live?",
-                "Use a local disk with several gigabytes free. The default is a "
-                "per-user directory that needs no administrator rights.",
+                t("Where should Drama Llama live?"),
+                t("Use a local disk with several gigabytes free. The default is a per-user directory that needs no administrator rights."),
             )
         )
 
         form = QFormLayout()
         prefix_row = QHBoxLayout()
         self.prefix_edit = QLineEdit()
-        browse = QPushButton("Browse…")
+        browse = QPushButton(t("Browse…"))
         browse.clicked.connect(self._choose_prefix)
         prefix_row.addWidget(self.prefix_edit, 1)
         prefix_row.addWidget(browse)
-        form.addRow("Install folder:", prefix_row)
+        form.addRow(t("Install folder:"), prefix_row)
 
         data_row = QHBoxLayout()
         self.data_edit = QLineEdit()
-        self.data_edit.setPlaceholderText("default: <install folder>/data")
-        data_browse = QPushButton("Browse…")
+        self.data_edit.setPlaceholderText(t("default: <install folder>/data"))
+        data_browse = QPushButton(t("Browse…"))
         data_browse.clicked.connect(self._choose_data)
         data_row.addWidget(self.data_edit, 1)
         data_row.addWidget(data_browse)
-        form.addRow("Projects folder:", data_row)
+        form.addRow(t("Projects folder:"), data_row)
         layout.addLayout(form)
 
         self.disk = QLabel()
@@ -545,8 +547,7 @@ class LocationPage(QWizardPage):
         layout.addStretch(1)
 
         note = QLabel(
-            "Projects live in the projects folder. The rest of the install can be "
-            "removed without losing them."
+            t("Projects live in the projects folder. The rest of the install can be removed without losing them.")
         )
         note.setWordWrap(True)
         layout.addWidget(note)
@@ -563,14 +564,14 @@ class LocationPage(QWizardPage):
 
     def _choose_prefix(self) -> None:
         chosen = QFileDialog.getExistingDirectory(
-            self, "Choose the install folder", self.prefix_edit.text() or str(Path.home())
+            self, t("Choose the install folder"), self.prefix_edit.text() or str(Path.home())
         )
         if chosen:
             self.prefix_edit.setText(chosen)
 
     def _choose_data(self) -> None:
         chosen = QFileDialog.getExistingDirectory(
-            self, "Choose the projects folder", self.data_edit.text() or str(Path.home())
+            self, t("Choose the projects folder"), self.data_edit.text() or str(Path.home())
         )
         if chosen:
             self.data_edit.setText(chosen)
@@ -582,9 +583,9 @@ class LocationPage(QWizardPage):
             candidate = candidate.parent
         try:
             free = shutil.disk_usage(candidate).free
-            self.disk.setText(f"{human_bytes(free)} free at {candidate}")
+            self.disk.setText(t("{free} free at {path}", free=human_bytes(free), path=str(candidate)))
         except OSError:
-            self.disk.setText("Could not read free disk space for that folder.")
+            self.disk.setText(t("Could not read free disk space for that folder."))
 
     def prefix(self) -> Path:
         return Path(self.prefix_edit.text().strip() or str(Path.home())).expanduser()
@@ -596,21 +597,23 @@ class LocationPage(QWizardPage):
     def validatePage(self) -> bool:
         prefix = self.prefix()
         if not prefix.name:
-            QMessageBox.warning(self, "Invalid folder", "Choose a folder for the install.")
+            QMessageBox.warning(self, t("Invalid folder"), t("Choose a folder for the install."))
             return False
         data = self.data_dir()
         if data is not None and data == prefix:
             QMessageBox.warning(
-                self, "Invalid projects folder", "The projects folder must not be the install root."
+                self, t("Invalid projects folder"), t("The projects folder must not be the install root.")
             )
             return False
         existing = load_state(prefix)
         if existing is None and prefix.exists() and any(prefix.iterdir()):
             answer = QMessageBox.question(
                 self,
-                "Folder is not empty",
-                f"{prefix} already contains files. Installing here will not delete "
-                "them, but files with the same names may be replaced.\n\nContinue?",
+                t("Folder is not empty"),
+                t(
+                    "{prefix} already contains files. Installing here will not delete them, but files with the same names may be replaced.\n\nContinue?",
+                    prefix=str(prefix),
+                ),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )
@@ -629,9 +632,12 @@ class LocationPage(QWizardPage):
             if free and needed > free:
                 answer = QMessageBox.question(
                     self,
-                    "Not enough disk space",
-                    f"This selection needs about {human_bytes(needed)} but only "
-                    f"{human_bytes(free)} is free.\n\nContinue anyway?",
+                    t("Not enough disk space"),
+                    t(
+                        "This selection needs about {needed} but only {free} is free.\n\nContinue anyway?",
+                        needed=human_bytes(needed),
+                        free=human_bytes(free),
+                    ),
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                     QMessageBox.StandardButton.No,
                 )
@@ -644,21 +650,19 @@ class LicensePage(QWizardPage):
     def __init__(self, wizard: Wizard) -> None:
         super().__init__()
         self.wizard_ref = wizard
-        self.setTitle("Breeze licence")
+        self.setTitle(t("Breeze licence"))
         layout = QVBoxLayout(self)
         layout.addLayout(
             _heading(
-                "The Breeze voices are research releases",
-                "Read the terms before downloading the weights. This page only "
-                "appears when you selected a Breeze component.",
+                t("The Breeze voices are research releases"),
+                t("Read the terms before downloading the weights. This page only appears when you selected a Breeze component."),
             )
         )
         self.text = _mono()
-        self.text.setPlainText(LICENSE_TEXT)
+        self.text.setPlainText(t(LICENSE_TEXT))
         layout.addWidget(self.text, 1)
         self.accept = QCheckBox(
-            "I understand and accept the research/non-commercial terms for the "
-            "Breeze components I selected."
+            t("I understand and accept the research/non-commercial terms for the Breeze components I selected.")
         )
         layout.addWidget(self.accept)
         self.accept.toggled.connect(lambda _checked: self.completeChanged.emit())
@@ -675,7 +679,7 @@ class ProgressPage(QWizardPage):
         super().__init__()
         self.wizard_ref = wizard
         self.finish_ref = finish_page
-        self.setTitle("Installing")
+        self.setTitle(t("Installing"))
         layout = QVBoxLayout(self)
         self.heading = QLabel()
         self.heading.setWordWrap(True)
@@ -684,7 +688,7 @@ class ProgressPage(QWizardPage):
         self.overall.setRange(0, 1000)
         self.overall.setFormat("%p%")
         layout.addWidget(self.overall)
-        self.step_label = QLabel("Preparing…")
+        self.step_label = QLabel(t("Preparing…"))
         self.step_label.setWordWrap(True)
         layout.addWidget(self.step_label)
         self.log_view = _mono()
@@ -705,9 +709,9 @@ class ProgressPage(QWizardPage):
         self.log_view.clear()
         mode = self.wizard_ref.mode()
         self.heading.setText(
-            "Removing Drama Llama…" if mode == "uninstall" else "Installing Drama Llama…"
+            t("Removing Drama Llama…") if mode == "uninstall" else t("Installing Drama Llama…")
         )
-        self.step_label.setText("Starting…")
+        self.step_label.setText(t("Starting…"))
         wizard = self.wizard_ref
         self._thread = QThread(self)
         if mode == "uninstall":
@@ -753,7 +757,7 @@ class ProgressPage(QWizardPage):
         overall = sum(weights.get(key, 0.0) * value for key, value in self._fractions.items())
         self.overall.setValue(int(min(1.0, overall / total) * 1000))
         if message:
-            self.step_label.setText(message)
+            self.step_label.setText(t(message))
 
     def append_log(self, line: str) -> None:
         self.log_view.appendPlainText(line)
@@ -765,13 +769,15 @@ class ProgressPage(QWizardPage):
         ) else self.overall.value())
         self.wizard_ref.operation_outcome = outcome
         if isinstance(outcome, dict) and not outcome.get("ok"):
-            self.step_label.setText(f"Uninstall failed: {outcome.get('error')}")
+            self.step_label.setText(t("Uninstall failed: {error}", error=outcome.get("error")))
         elif getattr(outcome, "cancelled", False):
-            self.step_label.setText("Installation cancelled.")
+            self.step_label.setText(t("Installation cancelled."))
         elif getattr(outcome, "ok", False):
-            self.step_label.setText("Done.")
+            self.step_label.setText(t("Done."))
         else:
-            self.step_label.setText(f"Installation failed: {getattr(outcome, 'error', '')}")
+            self.step_label.setText(
+                t("Installation failed: {error}", error=getattr(outcome, "error", ""))
+            )
         self.completeChanged.emit()
         QTimer.singleShot(500, self.wizard_ref.advance_from_progress)
 
@@ -786,7 +792,7 @@ class ProgressPage(QWizardPage):
         if self._finished or self._worker is None:
             return False
         self._worker.request_cancel()
-        self.step_label.setText("Cancelling…")
+        self.step_label.setText(t("Cancelling…"))
         return True
 
     def isComplete(self) -> bool:
@@ -797,7 +803,7 @@ class FinishPage(QWizardPage):
     def __init__(self, wizard: Wizard) -> None:
         super().__init__()
         self.wizard_ref = wizard
-        self.setTitle("Finished")
+        self.setTitle(t("Finished"))
         layout = QVBoxLayout(self)
         self.heading = QLabel()
         font = self.heading.font()
@@ -817,11 +823,11 @@ class FinishPage(QWizardPage):
         layout.addStretch(1)
 
         row = QHBoxLayout()
-        self.launch = QCheckBox("Launch Drama Llama now")
+        self.launch = QCheckBox(t("Launch Drama Llama now"))
         self.launch.setChecked(True)
         row.addWidget(self.launch)
         row.addStretch(1)
-        self.open_folder = QPushButton("Open install folder")
+        self.open_folder = QPushButton(t("Open install folder"))
         self.open_folder.clicked.connect(self._open_folder)
         row.addWidget(self.open_folder)
         layout.addLayout(row)
@@ -839,14 +845,21 @@ class FinishPage(QWizardPage):
             ok = isinstance(outcome, dict) and outcome.get("ok")
             removed = len(outcome.get("removed", [])) if isinstance(outcome, dict) else 0
             self.heading.setText(
-                "Drama Llama was removed" if ok else "Uninstall did not finish"
+                t("Drama Llama was removed") if ok else t("Uninstall did not finish")
             )
             keep = self.wizard_ref.uninstall_page.keep_data.isChecked()
-            body = [f"Removed {removed} item(s) from <code>{prefix}</code>."]
+            body = [t(
+                "Removed {removed} item(s) from <code>{prefix}</code>.",
+                removed=removed,
+                prefix=str(prefix),
+            )]
             body.append(
-                f"Projects and settings remain in <code>{self.wizard_ref.selection().data}</code>."
+                t(
+                    "Projects and settings remain in <code>{data}</code>.",
+                    data=self.wizard_ref.selection().data,
+                )
                 if keep
-                else "Projects and settings were removed too."
+                else t("Projects and settings were removed too.")
             )
             if isinstance(outcome, dict) and outcome.get("error"):
                 body.append(f"Error: {outcome['error']}")
@@ -860,25 +873,26 @@ class FinishPage(QWizardPage):
         ok = bool(getattr(outcome, "ok", False))
         cancelled = bool(getattr(outcome, "cancelled", False))
         if cancelled:
-            self.heading.setText("Installation cancelled")
+            self.heading.setText(t("Installation cancelled"))
         elif ok:
-            self.heading.setText("Drama Llama is ready")
+            self.heading.setText(t("Drama Llama is ready"))
         else:
-            self.heading.setText("Installation did not finish")
+            self.heading.setText(t("Installation did not finish"))
         lines: list[str] = []
         if ok:
             lines.append(
-                f"Installed at <code>{prefix}</code>. Launch it from the "
-                "Start Menu or the desktop entry."
+                t(
+                    "Installed at <code>{prefix}</code>. Launch it from the Start Menu or the desktop entry.",
+                    prefix=str(prefix),
+                )
             )
             lines.append(
-                f"Projects are stored in <code>{self.wizard_ref.selection().data}</code>."
+                t("Projects are stored in <code>{data}</code>.", data=self.wizard_ref.selection().data)
             )
         elif getattr(outcome, "error", ""):
-            lines.append(f"<b>{outcome.error}</b>")
+            lines.append(t("<b>{error}</b>", error=outcome.error))
             lines.append(
-                "The install log below has the details. Fix the problem and run "
-                "the installer again; finished steps are reused."
+                t("The install log below has the details. Fix the problem and run the installer again; finished steps are reused.")
             )
         self.body.setText("<br>".join(lines))
         warn = list(getattr(outcome, "warnings", []) or [])
@@ -887,7 +901,7 @@ class FinishPage(QWizardPage):
         )
         state = getattr(outcome, "state", None) or {}
         log_path = state.get("log_file", "")
-        self.log_note.setText(f"Install log: {log_path}" if log_path else "")
+        self.log_note.setText(t("Install log: {path}", path=log_path) if log_path else "")
         self.launch.setVisible(ok)
         self.launch.setChecked(ok)
 
@@ -909,36 +923,39 @@ class UninstallPage(QWizardPage):
     def __init__(self, wizard: Wizard) -> None:
         super().__init__()
         self.wizard_ref = wizard
-        self.setTitle("Uninstall")
+        self.setTitle(t("Uninstall"))
         layout = QVBoxLayout(self)
         layout.addLayout(
             _heading(
-                "Remove Drama Llama",
-                "The app, runtimes and launchers are removed. Your projects can be kept.",
+                t("Remove Drama Llama"),
+                t("The app, runtimes and launchers are removed. Your projects can be kept."),
             )
         )
         self.prefix_label = QLabel()
         self.prefix_label.setWordWrap(True)
         layout.addWidget(self.prefix_label)
-        self.keep_data = QCheckBox("Keep my projects and settings (recommended)")
+        self.keep_data = QCheckBox(t("Keep my projects and settings (recommended)"))
         self.keep_data.setChecked(True)
         layout.addWidget(self.keep_data)
         self.purge_models = QCheckBox(
-            "Also delete downloaded models, Breeze checkpoints and the Chatterbox Docker image"
+            t("Also delete downloaded models, Breeze checkpoints and the Chatterbox Docker image")
         )
         layout.addWidget(self.purge_models)
         layout.addStretch(1)
 
     def initializePage(self) -> None:
         self.prefix_label.setText(
-            f"Install folder: <code>{self.wizard_ref.target_prefix()}</code>"
+            t(
+                "Install folder: <code>{prefix}</code>",
+                prefix=self.wizard_ref.target_prefix(),
+            )
         )
 
     def validatePage(self) -> bool:
         answer = QMessageBox.question(
             self,
-            "Remove Drama Llama?",
-            f"Remove Drama Llama from {self.wizard_ref.target_prefix()}?",
+            t("Remove Drama Llama?"),
+            t("Remove Drama Llama from {prefix}?", prefix=self.wizard_ref.target_prefix()),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -955,7 +972,7 @@ class Wizard(QWizard):
         self.requested_device = args.device
         self.requested_components = _parse_components_arg(args.components)
 
-        self.setWindowTitle("Drama Llama installer")
+        self.setWindowTitle(t("Drama Llama installer"))
         self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
         self.setOption(QWizard.WizardOption.NoBackButtonOnStartPage, True)
         self.setOption(QWizard.WizardOption.HaveHelpButton, False)
@@ -983,9 +1000,9 @@ class Wizard(QWizard):
         self.setPage(PAGE_UNINSTALL, self.uninstall_page)
 
         self.currentIdChanged.connect(self._page_changed)
-        self.setButtonText(QWizard.WizardButton.NextButton, "Continue")
-        self.setButtonText(QWizard.WizardButton.FinishButton, "Close")
-        self.setButtonText(QWizard.WizardButton.CancelButton, "Cancel")
+        self.setButtonText(QWizard.WizardButton.NextButton, t("Continue"))
+        self.setButtonText(QWizard.WizardButton.FinishButton, t("Close"))
+        self.setButtonText(QWizard.WizardButton.CancelButton, t("Cancel"))
 
     # -- state helpers ---------------------------------------------------
     def install_state(self) -> dict | None:
@@ -1064,7 +1081,7 @@ class Wizard(QWizard):
 
     def reject(self) -> None:
         if self.currentId() == PAGE_PROGRESS and self.progress_page.request_cancel():
-            self.setButtonText(QWizard.WizardButton.CancelButton, "Cancelling…")
+            self.setButtonText(QWizard.WizardButton.CancelButton, t("Cancelling…"))
             self.button(QWizard.WizardButton.CancelButton).setEnabled(False)
             return
         super().reject()
@@ -1081,11 +1098,11 @@ class Wizard(QWizard):
         if next_button is not None:
             next_button.setVisible(page_id not in (PAGE_PROGRESS, PAGE_FINISH))
         if on_progress:
-            self.setButtonText(QWizard.WizardButton.CancelButton, "Cancel installation")
+            self.setButtonText(QWizard.WizardButton.CancelButton, t("Cancel installation"))
             self.progress_page.initializePage()
         if page_id == PAGE_FINISH:
             self.finish_page.initializePage()
-            self.setButtonText(QWizard.WizardButton.FinishButton, "Close")
+            self.setButtonText(QWizard.WizardButton.FinishButton, t("Close"))
         if page_id == PAGE_COMPONENTS:
             self.components_page.update_estimate()
         if page_id == PAGE_LICENSE:
@@ -1114,6 +1131,7 @@ def _argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--components")
     parser.add_argument("--accept-breeze-license", action="store_true")
     parser.add_argument("--allow-docker-install", action="store_true")
+    parser.add_argument("--lang", choices=("en", "zh"))
     parser.add_argument("--insecure-tls", action="store_true")
     parser.add_argument("--yes", action="store_true")
     return parser
@@ -1123,20 +1141,18 @@ def run_wizard(argv: list[str] | None = None) -> int:
     args, _unknown = _argument_parser().parse_known_args(argv)
     if args.yes:
         args.allow_docker_install = True
+    if args.lang:
+        set_lang(args.lang)
     try:
         app = QApplication.instance() or QApplication(sys.argv[:1])
     except Exception as exc:  # surface any Qt platform failure
         print(
-            "Could not initialise the Qt platform plugin: " + str(exc) + "\n"
-            "On Debian/Ubuntu install the missing XCB helpers with:\n"
-            "  sudo apt install libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0\n"
-            "On RHEL/Fedora: sudo dnf install libxcb libxkbcommon-x11\n"
-            "Then re-run the installer, or use --headless.",
+            "Could not initialise the Qt platform plugin: " + str(exc) + "\nOn Debian/Ubuntu install the missing XCB helpers with:\n  sudo apt install libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0\nOn RHEL/Fedora: sudo dnf install libxcb libxkbcommon-x11\nThen re-run the installer, or use --headless.",
             file=sys.stderr,
         )
         return 2
-    app.setApplicationName("Drama Llama installer")
-    app.setApplicationDisplayName("Drama Llama installer")
+    app.setApplicationName(t("Drama Llama installer"))
+    app.setApplicationDisplayName(t("Drama Llama installer"))
     wizard = Wizard(args)
     wizard.show()
     return int(app.exec())
